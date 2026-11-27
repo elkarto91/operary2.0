@@ -1,22 +1,44 @@
-# Operary 2.0
+![Operary 2.0 — Site intelligence and exception management](docs/media/operary-cover.png)
 
-Operary is an industrial operations prototype. SiteAtlas models sites, equipment and dependencies. Execution tracks operational exceptions through investigation, evidence review and closure. The examples use fictional data.
+[![Foundation checks](https://github.com/elkarto91/operary2.0/actions/workflows/foundation.yml/badge.svg?branch=main)](https://github.com/elkarto91/operary2.0/actions/workflows/foundation.yml)
+[![Public file checks](https://github.com/elkarto91/operary2.0/actions/workflows/public-files.yml/badge.svg?branch=main)](https://github.com/elkarto91/operary2.0/actions/workflows/public-files.yml)
+[![License](https://img.shields.io/badge/license-proprietary-293e54)](License.md)
+
+Operary brings industrial site context and operational exception workflows into one workspace. An engineer can see where equipment fits, explore the impact of a proposed change, and follow how an exception moves from a source event through investigation and independent verification.
+
+| Workspace | What you can do |
+| --- | --- |
+| **SiteAtlas** | Classify sites, register areas and equipment, map technical dependencies, review evidence, and preview change impact. |
+| **Execution** | Correlate simulated events into cases, assign work, capture handovers and evidence, track simulated external obligations, and verify case closure. |
+
+## Inside the workspace
+
+![SiteAtlas overview showing fictional facilities, site archetypes, and capabilities](docs/media/siteatlas.webp)
+
+*SiteAtlas with three fictional facilities. The screenshots use stubbed API responses.*
+
+![Execution showing simulated event intake and the Resolution Case register](docs/media/execution.webp)
+
+*Execution with a simulated source event form and a synthetic case register.*
 
 ## Run locally
 
-Install Go (see `v2/go.mod`), Node.js 22+ and npm. From the repository root:
+Install **Go 1.23+**, **Node.js 22+**, and npm. From a clone of this repository:
 
-```sh
-cd v2
-bash scripts/dev.sh up
-```
+| Shell | Start | Check |
+| --- | --- | --- |
+| PowerShell | `.\v2\scripts\dev.ps1 up` | `.\v2\scripts\dev.ps1 status` |
+| Bash | `bash v2/scripts/dev.sh up` | `bash v2/scripts/dev.sh status` |
 
-Open http://127.0.0.1:5174 for the UI. The API runs at http://127.0.0.1:8082. Use `bash scripts/dev.sh status`, `logs`, `restart` or `down` to manage the processes. On Windows use `.\scripts\dev.ps1 up` from the same directory.
+Open the [web app](http://127.0.0.1:5174) and check [API health](http://127.0.0.1:8082/healthz). The launchers also support `logs`, `restart`, and `down`.
 
-The default API exposes health checks. Authenticated product routes require PostgreSQL 16, a restricted application role, and a developer OIDC identity. Configure DATABASE_URL, OPERARY_OIDC_PUBLIC_KEY_PEM, OPERARY_OIDC_ISSUER and OPERARY_OIDC_AUDIENCE. Use a disposable database for the migrations and synthetic fixtures exercised by CI.
+The default launch opens the web shell and serves health endpoints. To exercise the protected workspaces, configure a disposable PostgreSQL 16 database and a development OIDC identity. See [local setup](docs/development.md).
 
-## Development
+## Read the repo
 
-The Go API lives in `v2/cmd` and `v2/internal`, database migrations in `v2/db`, and the React application in `v2/web`. Run `bash scripts/dev.sh test` from `v2` for the local test suite. The foundation workflow also tests database isolation, migrations and recovery.
+- [Architecture](docs/architecture.md) covers domain boundaries, authorization, and the lifecycle from source event to closure.
+- [Local development](docs/development.md) covers database setup, local checks, and troubleshooting.
+- [Security policy](SECURITY.md) covers private vulnerability reporting.
+- [License](License.md) sets the terms for this public showcase.
 
-Keep customer records, workbooks and private demo imports outside the public source tree, build context and deployment database. Only synthetic fixtures belong here. See [the license](License.md) for terms.
+**Status** · Development preview using synthetic examples. The API binds to loopback, browser authentication uses manual developer token entry, and external system responses are simulated. Production use requires an approved identity flow, deployment and operations controls, and independently validated connector contracts.
