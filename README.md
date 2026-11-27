@@ -1,44 +1,76 @@
-![Operary 2.0 — Site intelligence and exception management](docs/media/operary-cover.png)
+<h1 align="center">Operary 2.0</h1>
 
-[![Foundation checks](https://github.com/elkarto91/operary2.0/actions/workflows/foundation.yml/badge.svg?branch=main)](https://github.com/elkarto91/operary2.0/actions/workflows/foundation.yml)
-[![Public file checks](https://github.com/elkarto91/operary2.0/actions/workflows/public-files.yml/badge.svg?branch=main)](https://github.com/elkarto91/operary2.0/actions/workflows/public-files.yml)
-[![License](https://img.shields.io/badge/license-proprietary-293e54)](License.md)
+<p align="center"><strong>Model the plant. Resolve the exception. Prove the outcome.</strong></p>
 
-Operary brings industrial site context and operational exception workflows into one workspace. An engineer can see where equipment fits, explore the impact of a proposed change, and follow how an exception moves from a source event through investigation and independent verification.
+<p align="center">
+  <a href="#follow-an-exception">See the workflow</a> ·
+  <a href="#what-operary-can-do">Explore the platform</a> ·
+  <a href="#run-locally">Run locally</a> ·
+  <a href="docs/architecture.md">Architecture</a>
+</p>
 
-| Workspace | What you can do |
+![Operary 2.0. Industrial operations intelligence from site context to verified closure.](docs/media/operary-industrial.jpg)
+
+**When a packaging line stops, an event tells you what tripped. Operary helps a team answer what depends on it, who owns the response, and what evidence is needed to close the case.** It combines a model of the industrial estate, structured incident work, and independent verification in one Go, PostgreSQL, and React application.
+
+## Follow an exception
+
+Imagine a fictional packaging line starts rejecting labels during a changeover.
+
+1. **Register the event.** Correlate simulated source messages into a resolution case. Replay a source event without creating a duplicate case.
+2. **Trace the dependencies.** Inspect the line's equipment and technology relationships. Preview upstream or downstream change impact and see where supporting evidence is incomplete.
+3. **Run the investigation.** Record hypotheses, assign work, attach evidence, and have the incoming shift accept the handover.
+4. **Verify and close.** Track simulated quality and maintenance obligations and their observed revisions. An independent reviewer evaluates the evidence, then a different authorized actor closes the case.
+
+## What Operary can do
+
+| Capability | What the platform supports |
 | --- | --- |
-| **SiteAtlas** | Classify sites, register areas and equipment, map technical dependencies, review evidence, and preview change impact. |
-| **Execution** | Correlate simulated events into cases, assign work, capture handovers and evidence, track simulated external obligations, and verify case closure. |
+| **Industrial estate modeling** | Publish versioned industry templates and map sites, production areas, equipment, and technology deployments. |
+| **Dependency and change impact** | Build relationship graphs, trace affected dependencies in either direction, and save change assessments. |
+| **Evidence governance** | Import assertion batches, review supporting records, and accept or reject individual claims. |
+| **Event and case management** | Ingest simulated events, correlate recurring conditions, investigate cases, review replays, and surface case trends. |
+| **Operational coordination** | Track work and evidence, record shifts, and require explicit acceptance of handovers. |
+| **Verified closure** | Keep a history of simulated CMMS and QMS observations, apply verification gates, and separate review from closure. |
+| **Platform controls** | Signed developer identities, tenant and site authorization, PostgreSQL row-level security, and a tested outbox with leases, retries, and dead-letter handling. |
 
-## Inside the workspace
+## See the product
 
-![SiteAtlas overview showing fictional facilities, site archetypes, and capabilities](docs/media/siteatlas.webp)
+### Industrial estate and dependencies
 
-*SiteAtlas with three fictional facilities. The screenshots use stubbed API responses.*
+![Operary estate dashboard showing fictional sites, archetypes, capabilities, and recorded deployments](docs/media/estate-dashboard.jpg)
 
-![Execution showing simulated event intake and the Resolution Case register](docs/media/execution.webp)
+*SiteAtlas gives engineering teams a shared view of sites and their recorded structure.*
 
-*Execution with a simulated source event form and a synthetic case register.*
+### Operational exceptions and case work
+
+![Operary exception workspace showing simulated event intake and a resolution case register](docs/media/exception-workspace.jpg)
+
+*Execution links correlated events to the work, evidence, and decisions needed to close a case.*
+
+The screenshots show the running frontend with fictional fixtures and stubbed API responses.
 
 ## Run locally
 
-Install **Go 1.23+**, **Node.js 22+**, and npm. From a clone of this repository:
+Install **Go 1.23+**, **Node.js 22+**, and npm. Run the launcher from a clone of this repository.
 
-| Shell | Start | Check |
-| --- | --- | --- |
-| PowerShell | `.\v2\scripts\dev.ps1 up` | `.\v2\scripts\dev.ps1 status` |
-| Bash | `bash v2/scripts/dev.sh up` | `bash v2/scripts/dev.sh status` |
+**Windows PowerShell**
 
-Open the [web app](http://127.0.0.1:5174) and check [API health](http://127.0.0.1:8082/healthz). The launchers also support `logs`, `restart`, and `down`.
+```powershell
+.\v2\scripts\dev.ps1 up
+```
 
-The default launch opens the web shell and serves health endpoints. To exercise the protected workspaces, configure a disposable PostgreSQL 16 database and a development OIDC identity. See [local setup](docs/development.md).
+**Bash**
 
-## Read the repo
+```bash
+bash v2/scripts/dev.sh up
+```
 
-- [Architecture](docs/architecture.md) covers domain boundaries, authorization, and the lifecycle from source event to closure.
-- [Local development](docs/development.md) covers database setup, local checks, and troubleshooting.
-- [Security policy](SECURITY.md) covers private vulnerability reporting.
-- [License](License.md) sets the terms for this public showcase.
+Open the [web workspace](http://127.0.0.1:5174/) or check [API health](http://127.0.0.1:8082/healthz). Use `status`, `logs`, `restart`, and `down` to manage the local processes. To use protected features, follow [local development setup](docs/development.md) for a disposable PostgreSQL 16 database and a developer OIDC identity.
 
-**Status** · Development preview using synthetic examples. The API binds to loopback, browser authentication uses manual developer token entry, and external system responses are simulated. Production use requires an approved identity flow, deployment and operations controls, and independently validated connector contracts.
+> **Development preview.** This repository uses synthetic data and simulated external integrations. The API binds to loopback and the browser uses manual developer token entry.
+
+[![Foundation checks](https://github.com/elkarto91/operary2.0/actions/workflows/foundation.yml/badge.svg?branch=main)](https://github.com/elkarto91/operary2.0/actions/workflows/foundation.yml)
+[![Public file checks](https://github.com/elkarto91/operary2.0/actions/workflows/public-files.yml/badge.svg?branch=main)](https://github.com/elkarto91/operary2.0/actions/workflows/public-files.yml)
+
+[Architecture](docs/architecture.md) · [Development guide](docs/development.md) · [Security policy](SECURITY.md) · [License](License.md)
