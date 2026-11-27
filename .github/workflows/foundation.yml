@@ -1,0 +1,235 @@
+name: Operary v2 foundation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "v2/**"
+      - ".github/workflows/foundation.yml"
+  pull_request:
+    paths:
+      - "v2/**"
+      - ".github/workflows/foundation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+
+  go-foundation:
+    name: Go build and tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: v2/go.mod
+          cache: true
+          cache-dependency-path: v2/go.mod
+      - name: Format Go sources in isolated CI workspace
+        run: gofmt -w cmd internal
+      - name: Resolve Go module dependencies (temporary CI module cache)
+        run: go mod tidy
+      - name: Vet
+        run: go vet ./...
+      - name: Unit and race tests
+        run: go test -race -count=1 ./...
+      - name: Build
+        run: go build ./cmd/api
+
+  postgres-migrations:
+    name: PostgreSQL migrations, RLS and drift checks
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: operary_ephemeral_ci_only
+          POSTGRES_DB: operary_v2_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d operary_v2_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: operary_ephemeral_ci_only
+      PGDATABASE: operary_v2_ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure PostgreSQL client available
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+      - name: Unit test migration runner
+        run: python3 -m unittest discover -s v2/scripts -p 'test_*.py' -v
+      - name: Validate migration numbering and file checksums
+        run: python3 v2/scripts/migrate.py --check
+      - name: Apply all SQL migrations atomically
+        run: python3 v2/scripts/migrate.py
+      - name: Prove re-running migrations is idempotent
+        run: python3 v2/scripts/migrate.py
+      - name: Verify migration ledger count
+        run: |
+          versions=$(psql -X -w -At -v ON_ERROR_STOP=1 -c "SELECT COUNT(*) FROM platform.schema_migrations")
+          test "$versions" = "19"
+      - name: Tenant isolation and history integration tests
+        run: psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/tenant_isolation.sql
+      - name: Runtime role and verified actor lookup tests
+        run: psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/principal_resolution.sql
+      - name: Create disposable restricted API login
+        run: |
+          psql -X -w -v ON_ERROR_STOP=1 -c "CREATE ROLE operary_ci_login LOGIN INHERIT PASSWORD 'ci_only_runtime_password'"
+          psql -X -w -v ON_ERROR_STOP=1 -c "GRANT operary_app TO operary_ci_login"
+      - name: Add synthetic FMCG template and tenant roles
+        run: psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/siteatlas_fixtures.sql
+      - name: Add standalone synthetic Execution site (no SiteAtlas dependency)
+        run: psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/execution_independent_fixtures.sql
+      - name: Add synthetic shift and reviewer identities
+        run: psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/execution_workflow_actors.sql
+      - name: Add eventing-only CI role and synthetic tenant fixtures
+        run: |
+          psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/eventing_fixtures.sql
+          psql -X -w -v ON_ERROR_STOP=1 -c "CREATE ROLE operary_ci_worker LOGIN INHERIT PASSWORD 'ci_only_worker_password'"
+          psql -X -w -v ON_ERROR_STOP=1 -c "GRANT operary_worker TO operary_ci_worker"
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: v2/go.mod
+          cache: true
+          cache-dependency-path: v2/go.mod
+      - name: Real API + PostgreSQL scoped identity integration tests
+        env:
+          OPERARY_TEST_DATABASE_URL: postgres://operary_ci_login:ci_only_runtime_password@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+          OPERARY_TEST_OWNER_DATABASE_URL: postgres://postgres:operary_ephemeral_ci_only@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+        run: |
+          cd v2
+          go mod tidy
+          go test -tags=integration -race -count=1 ./internal/server -run TestRealDatabaseAuthenticatedTenantIsolation
+      - name: Durable inbox and outbox integration tests
+        env:
+          OPERARY_TEST_WORKER_DATABASE_URL: postgres://operary_ci_worker:ci_only_worker_password@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+        run: |
+          cd v2
+          go test -tags=integration -race -count=1 ./internal/eventing
+      - name: SiteAtlas FMCG onboarding integration tests
+        env:
+          OPERARY_TEST_DATABASE_URL: postgres://operary_ci_login:ci_only_runtime_password@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+        run: |
+          cd v2
+          go test -tags=integration -race -count=1 ./internal/server -run TestFMCGOnboardingWithPostgreSQL
+      - name: Verify reference versus installed inventory invariants
+        run: psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/siteatlas_reference_boundary.sql
+      - name: SiteAtlas physical landscape integration tests
+        env:
+          OPERARY_TEST_DATABASE_URL: postgres://operary_ci_login:ci_only_runtime_password@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+        run: |
+          cd v2
+          go test -tags=integration -race -count=1 ./internal/server -run TestPhysicalLandscapeOnPostgreSQL
+      - name: Phase 09 typed graph relationship acceptance
+        env:
+          OPERARY_TEST_DATABASE_URL: postgres://operary_ci_login:ci_only_runtime_password@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+        run: |
+          cd v2
+          go test -tags=integration -race -count=1 ./internal/server -run TestTypedGraphRelationshipsOnPostgreSQL
+      - name: Phase 11 source evidence import and steward reconciliation acceptance
+        env:
+          OPERARY_TEST_DATABASE_URL: postgres://operary_ci_login:ci_only_runtime_password@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+        run: |
+          cd v2
+          go test -tags=integration -race -count=1 ./internal/server -run TestEvidenceReconciliationOnPostgreSQL
+      - name: Phase 12-14 full business vertical integration
+        env:
+          OPERARY_TEST_DATABASE_URL: postgres://operary_ci_login:ci_only_runtime_password@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+        run: |
+          cd v2
+          go test -tags=integration -race -count=1 ./internal/server -run TestPhases12Through14OnPostgreSQL
+      - name: Phase 15-17 complete synthetic exception-resolution acceptance
+        env:
+          OPERARY_TEST_DATABASE_URL: postgres://operary_ci_login:ci_only_runtime_password@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+        run: |
+          cd v2
+          go test -tags=integration -race -count=1 ./internal/server -run TestExecutionPhases15To17
+
+
+      - name: Disposable PostgreSQL 16 backup and restore rehearsal
+        env:
+          OPERARY_RESTORE_TEST_ONLY: "YES"
+        run: |
+          docker run --rm --network host \
+            -e PGHOST -e PGPORT -e PGUSER -e PGPASSWORD -e PGDATABASE \
+            -e OPERARY_RESTORE_TEST_ONLY \
+            -v "$PWD/v2/scripts/verify_restore.sh:/verify_restore.sh:ro" \
+            postgres:16 bash /verify_restore.sh
+
+
+  siteatlas-web:
+    name: SiteAtlas web typecheck, tests and production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v2/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund --package-lock=false
+      - name: Run SiteAtlas API contract tests
+        run: npm test
+      - name: Typecheck and build SiteAtlas web
+        run: npm run build
+
+  local-dev-lifecycle:
+    name: Local start, status, restart, and stop smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: v2/go.mod
+          cache: true
+          cache-dependency-path: v2/go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate launcher syntax
+        run: |
+          bash -n v2/scripts/dev.sh
+          bash v2/scripts/dev.sh help
+      - name: Install frontend dev dependencies
+        run: cd v2/web && npm install --no-audit --no-fund --package-lock=false
+      - name: Test start/health/restart/stop without production secrets
+        run: |
+          set -euo pipefail
+          trap 'bash v2/scripts/dev.sh down || true' EXIT
+          bash v2/scripts/dev.sh up
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8082/healthz >/dev/null 2>&1 &&
+               curl -fsS http://127.0.0.1:5174 >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8082/healthz
+          curl -fsS http://127.0.0.1:5174 >/dev/null
+          bash v2/scripts/dev.sh status
+          bash v2/scripts/dev.sh restart
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8082/healthz >/dev/null 2>&1 &&
+               curl -fsS http://127.0.0.1:5174 >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8082/healthz
+          curl -fsS http://127.0.0.1:5174 >/dev/null
+          bash v2/scripts/dev.sh down
+          ! curl -fsS --max-time 2 http://127.0.0.1:8082/healthz >/dev/null 2>&1

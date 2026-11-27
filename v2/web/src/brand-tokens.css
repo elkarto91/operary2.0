@@ -1,0 +1,51 @@
+/* Operary Brand Kit v1.0 — verbatim design token values from the supplied kit. */
+:root {
+  --op-surface: #F5F3ED;
+  --op-panel: #FFFFFF;
+  --op-text: #14232B;
+  --op-secondary: #4D5E65;
+  --op-border: #D6DEDB;
+  --op-action: #00665F;
+  --op-on-action: #FFFFFF;
+  --op-focus: #00665F;
+  --op-atlas: #00665F;
+  --op-execution: #8A5200;
+  --op-info-text: #174C66;
+  --op-info-bg: #E5F2F8;
+  --op-success-text: #166048;
+  --op-success-bg: #E2F5EC;
+  --op-warning-text: #774800;
+  --op-warning-bg: #FFF0D2;
+  --op-danger-text: #8F2E27;
+  --op-danger-bg: #FAE8E4;
+  --op-brand-ink: #14232B;
+  --op-brand-paper: #F5F3ED;
+  --op-brand-white: #FFFFFF;
+  --op-brand-teal: #00665F;
+  --op-brand-signal-mint: #76DED0;
+  --op-brand-signal-amber: #F6B94D;
+  --op-font-sans: "Open Sans", Arial, sans-serif;
+  --op-font-mono: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --op-surface: #14232B;
+  --op-panel: #1D3039;
+  --op-text: #F5F3ED;
+  --op-secondary: #B3C6CA;
+  --op-border: #425D68;
+  --op-action: #76DED0;
+  --op-on-action: #14232B;
+  --op-focus: #76DED0;
+  --op-atlas: #76DED0;
+  --op-execution: #F6B94D;
+  --op-info-text: #A4DBF6;
+  --op-info-bg: #19394A;
+  --op-success-text: #98E5C4;
+  --op-success-bg: #1D3D35;
+  --op-warning-text: #FFD083;
+  --op-warning-bg: #483821;
+  --op-danger-text: #FFB4AD;
+  --op-danger-bg: #4C2E2B;
+}
+:focus-visible { outline: 2px solid var(--op-focus); outline-offset: 3px; }

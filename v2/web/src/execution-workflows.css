@@ -1,0 +1,21 @@
+/* Operary Brand Kit v1: Execution workflow presentation without implying approval. */
+.case-workspace{margin-top:20px;padding:25px;color:var(--op-text)}
+.case-workspace h3{margin:8px 0;font-size:21px}
+.case-workspace h4{font-size:15px;color:var(--op-text);margin:0 0 13px}
+.case-workspace h5{font-size:12px;color:var(--op-text)}
+.case-summary{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px;border-radius:9px;background:var(--op-info-bg);color:var(--op-info-text);font-size:12px;margin:20px 0}
+.case-summary>strong{font-size:13px;margin-right:16px}
+.case-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.case-section{border:1px solid var(--op-border);border-radius:10px;padding:20px;min-width:0}
+.case-section form{display:grid;gap:11px;margin-bottom:18px}
+.case-section label{display:grid;gap:7px;font-size:11px;font-weight:700}
+.case-section input,.case-section textarea,.case-section select{background:var(--op-panel);border:1px solid var(--op-border);border-radius:7px;padding:10px;color:var(--op-text);font:inherit;font-size:12px;max-width:100%;width:100%}
+.case-section button{border:1px solid var(--op-border);background:var(--op-panel);color:var(--op-action);padding:9px 12px;border-radius:6px;font-size:11px;font-weight:700}
+.case-section button:hover:not(:disabled){background:var(--op-success-bg)}
+.case-section button:disabled{opacity:.5}
+.case-record{padding:12px;border:1px solid var(--op-border);border-radius:8px;margin-bottom:10px}
+.case-record strong{font-size:12px}
+.case-record>span{float:right;color:var(--op-secondary);font-size:10px}
+.case-record p,.case-note{font-size:11px;color:var(--op-secondary);line-height:1.6}
+.case-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+@media(max-width:900px){.case-sections{grid-template-columns:1fr}.case-workspace{padding:15px}}

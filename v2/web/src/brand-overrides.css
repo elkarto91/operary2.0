@@ -1,0 +1,40 @@
+/* Operary SiteAtlas application overrides — built exclusively on supplied Brand Kit v1 tokens. */
+:root{font-family:var(--op-font-sans);color:var(--op-text);background:var(--op-surface)}
+.shell{background:var(--op-surface)}
+.sidebar{background:var(--op-brand-ink);color:var(--op-brand-paper)}
+.brand{display:flex;align-items:center;justify-content:flex-start;min-height:74px;margin:0 8px 18px;padding:0 9px 12px;outline-offset:5px}
+.brand img{display:block;width:178px;height:auto;max-width:100%}
+.sidebar .section-caption{color:#B3C6CA}
+.nav-item.selected,.nav-item:hover:not(:disabled){background:#1D3039}
+.nav-item.selected small,.nav-item.sub-selected{color:var(--op-brand-signal-mint)}
+.nav-item.sub-selected{background:#1D3039}
+.sidebar-bottom{color:var(--op-brand-paper);border-color:#425D68}
+.topbar,.card,.toolbar{background:var(--op-panel);border-color:var(--op-border)}
+.breadcrumb b,.heading-row h1,.panel h2,.catalog-intro h2,.connection h2,.empty-setup h2,.dialog h2,.type-head h3,.site-row strong{color:var(--op-text)}
+.breadcrumb,.subtitle,.toolbar-left,.metric span,.metric small,.catalog-intro p,.section-title span,.site-row small,.connection p,.empty-setup p,.form-footnote{color:var(--op-secondary)}
+.eyebrow,.micro{color:var(--op-action)}
+.eyebrow-rule{background:var(--op-action)}
+.primary{background:var(--op-action);color:var(--op-on-action)}
+.primary:hover:not(:disabled){background:#004B46}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--op-focus);outline-offset:3px}
+.metric strong{color:var(--op-text)}
+.ghost{background:var(--op-panel);color:var(--op-text);border-color:var(--op-border)}
+.status-pill,.published{background:var(--op-success-bg);color:var(--op-success-text)}
+.status-dot,.live-dot{background:#37C89F}
+.text-button{color:var(--op-action)}
+.accent-panel{background:var(--op-brand-ink);border-color:var(--op-brand-ink)}
+.accent-panel h2{color:var(--op-brand-paper)}
+.accent-panel .text-button{color:var(--op-brand-signal-mint)}
+.accent-panel .micro{color:var(--op-brand-signal-mint)}
+.accent-panel .important span{color:var(--op-brand-signal-amber)}
+.type-tags>span,.compact-tags>span{background:#E5F2EE;color:#174C45}
+.type-icon,.site-tile{background:#E5F2EE;color:var(--op-action)}
+.synthetic{color:var(--op-warning-text);background:var(--op-warning-bg)}
+.notice.error{color:var(--op-danger-text);background:var(--op-danger-bg)}
+.notice.success{color:var(--op-success-text);background:var(--op-success-bg)}
+.site-tools,.site-row-right{color:var(--op-secondary)}
+.site-row,.type-footer,td{border-color:var(--op-border)}
+th{background:var(--op-surface);color:var(--op-secondary)}
+.footer{border-color:var(--op-border);color:var(--op-secondary)}
+table .mono,.mono{font-family:var(--op-font-mono);font-variant-numeric:tabular-nums}
+@media(max-width:700px){.brand{min-height:50px;margin:0;padding:0 8px 10px}.brand img{width:150px}}

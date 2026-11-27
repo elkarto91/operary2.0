@@ -1,0 +1,22 @@
+# Never store local secrets, test databases or build output.
+.env
+.env.*
+!.env.example
+*.log
+coverage.out
+dist/
+bin/
+tmp/
+vendor/
+
+# Local runner PIDs, compiled binaries, and logs
+.runtime/
+web/node_modules/
+web/.vite/
+
+# PRIVATE CUSTOMER WORKBOOKS - local-only, never check in
+*.xlsx
+*.xls
+*.xlsm
+private/
+private-demo/
