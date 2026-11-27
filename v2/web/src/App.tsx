@@ -3,10 +3,12 @@ import { ApiError, createClient, errorMessage, validateSite, validateTenant } fr
 import SiteLandscape from './SiteLandscape'
 import IndustryDesigner from './IndustryDesigner'
 import ExecutionWorkspace from './ExecutionWorkspace'
+import DemoWorkspace from './DemoWorkspace'
 import type { AuthContext, ClassifiedSite, CreateSite, IndustryCatalog } from './api'
 
 type Tab = 'overview' | 'sites' | 'types' | 'execution'
 function App() {
+  const [demoOpen, setDemoOpen] = useState(false)
   const [tenant, setTenant] = useState('')
   const [token, setToken] = useState('')
   const [auth, setAuth] = useState<AuthContext | null>(null)
@@ -95,6 +97,8 @@ function App() {
   const filtered = sites.filter(s => [s.name,s.code,s.primary_type,...s.capabilities].some(v=>v.toLowerCase().includes(search.trim().toLowerCase())))
   const techCategories = new Set(catalog?.site_types.flatMap(s=>s.expected_technologies) ?? [])
 
+  if (demoOpen) return <DemoWorkspace onExit={() => setDemoOpen(false)} />
+
   return <div className="shell">
     <aside className="sidebar">
       <a className="brand" href="/" aria-label="Operary home"><img src="/brand/operary-lockup-dark.svg" width="178" height="52" alt="Operary" /></a>
@@ -117,7 +121,13 @@ function App() {
         <div className="eyebrow"><span className="eyebrow-rule" /> {tab==='execution'?'OPERATIONAL EXCEPTION INTAKE':'INDUSTRIAL ARCHITECTURE INTELLIGENCE'}</div>
         <div className="heading-row"><div><h1>{tab==='overview'?'Your industrial estate':tab==='sites'?'Sites & operations':tab==='execution'?'Operational exceptions':'Industry template'}</h1><p className="subtitle">{tab==='overview'?'A single perspective on sites, capabilities and the technologies that support them.':tab==='sites'?'Classify physical facilities by what they do—not just what they are called.':tab==='execution'?'Synthetic exceptions and case correlation without live plant connectivity.':'Configure industrial context before collecting site-level technology evidence.'}</p></div>{catalog&&auth&&tab!=='types'&&tab!=='execution'?<button className="primary" onClick={()=>{setShowCreate(true);setTab('sites')}}>＋ Add a site</button>:null}</div>
 
-        {!auth?<section className="connection card"><div className="connection-icon">⌘</div><div><div className="micro">SECURE CONNECTION REQUIRED</div><h2>Connect your development session</h2><p>The API requires a verified bearer token and tenant membership. This temporary developer interface keeps credentials in memory only, never in URLs or local storage. Use a synthetic development identity only.</p></div><form onSubmit={connect} className="connect-form"><label htmlFor="tenant">Tenant UUID</label><input id="tenant" required value={tenant} onChange={e=>setTenant(e.target.value)} placeholder="00000000-0000-4000-8000-000000000001" autoComplete="off"/><label htmlFor="token">Signed access token</label><input id="token" type="password" required value={token} onChange={e=>setToken(e.target.value)} placeholder="Bearer token (without prefix)" autoComplete="off"/><button className="primary" type="submit">Connect to API <span>→</span></button><p className="form-footnote">For production, replace manual token entry with approved OIDC login.</p></form></section>:<>
+        {!auth?<><section className="demo-entry card" aria-labelledby="demo-entry-title">
+          <div>
+            <h2 id="demo-entry-title">Explore Operary with synthetic data</h2>
+            <p>Walk through a fictional packaging-line exception. No tenant or token needed.</p>
+          </div>
+          <button className="primary" onClick={() => setDemoOpen(true)}>Try the demo <span aria-hidden="true">→</span></button>
+        </section><section className="connection card"><div className="connection-icon">⌘</div><div><div className="micro">SECURE CONNECTION REQUIRED</div><h2>Connect your development session</h2><p>The API requires a verified bearer token and tenant membership. This temporary developer interface keeps credentials in memory only, never in URLs or local storage. Use a synthetic development identity only.</p></div><form onSubmit={connect} className="connect-form"><label htmlFor="tenant">Tenant UUID</label><input id="tenant" required value={tenant} onChange={e=>setTenant(e.target.value)} placeholder="00000000-0000-4000-8000-000000000001" autoComplete="off"/><label htmlFor="token">Signed access token</label><input id="token" type="password" required value={token} onChange={e=>setToken(e.target.value)} placeholder="Bearer token (without prefix)" autoComplete="off"/><button className="primary" type="submit">Connect to API <span>→</span></button><p className="form-footnote">For production, replace manual token entry with approved OIDC login.</p></form></section></>:<>
           <div className="toolbar"><div className="toolbar-left"><span className="status-pill"><span className="status-dot"/> API SESSION ACTIVE</span><span>INDUSTRY: {catalog?.industry.toUpperCase()||'NOT CONFIGURED'}</span><span>·</span><span>SCHEMA V1</span></div><button className="ghost" onClick={disconnect}>Disconnect</button></div>
           {error?<div role="alert" className="notice error"><strong>Action required</strong> {error}<button aria-label="Dismiss error" onClick={()=>setError('')}>×</button></div>:null}
           {message?<div role="status" className="notice success">{message}<button aria-label="Dismiss message" onClick={()=>setMessage('')}>×</button></div>:null}

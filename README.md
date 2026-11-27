@@ -66,7 +66,7 @@ Install **Go 1.23+**, **Node.js 22+**, and npm. Run the launcher from a clone of
 bash v2/scripts/dev.sh up
 ```
 
-Open the [web workspace](http://127.0.0.1:5174/) or check [API health](http://127.0.0.1:8082/healthz). Use `status`, `logs`, `restart`, and `down` to manage the local processes. To use protected features, follow [local development setup](docs/development.md) for a disposable PostgreSQL 16 database and a developer OIDC identity.
+Open the [web workspace](http://127.0.0.1:5174/) and select **Try the demo** to follow the fictional packaging-line case. The walkthrough runs in the browser and uses no tenant, token, or database. Check [API health](http://127.0.0.1:8082/healthz) when running the API. Use `status`, `logs`, `restart`, and `down` to manage the local processes. To use protected features, follow [local development setup](docs/development.md) for a disposable PostgreSQL 16 database and a developer OIDC identity.
 
 > **Development preview.** This repository uses synthetic data and simulated external integrations. The API binds to loopback and the browser uses manual developer token entry.
 

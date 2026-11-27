@@ -13,6 +13,7 @@ describe('SiteAtlas onboarding shell', () => {
   it('does not show business content before authentication', () => {
     const html = renderToStaticMarkup(<App />)
     expect(html).toContain('Connect your development session')
+    expect(html).toContain('Try the demo')
     expect(html).toContain('Signed access token')
     expect(html).not.toContain('API SESSION ACTIVE')
   })
