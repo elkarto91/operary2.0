@@ -10,7 +10,7 @@ import migrate
 class MigrationRunnerTest(unittest.TestCase):
     def test_order_and_checksums(self):
         items = migrate.migrations()
-        self.assertEqual([item[0] for item in items], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19])
+        self.assertEqual([item[0] for item in items], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20])
         for _, file, digest in items:
             self.assertEqual(digest, hashlib.sha256(Path(file).read_bytes()).hexdigest())
 
