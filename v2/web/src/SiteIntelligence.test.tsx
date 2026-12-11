@@ -15,7 +15,7 @@ describe('SiteAtlas architecture intelligence UI', () => {
   expect(markup).toContain('Connectivity alone is not evidence')
   expect(markup).toContain('Downstream affected')
   expect(markup).toContain('Upstream dependencies')
-  expect(markup).toContain('SENDS_DATA_TO')
+  expect(markup).toContain('sends data to')
   expect(markup).toContain('unverified')
  })
  it('keeps source evidence candidate acceptance separate from verification', () => {

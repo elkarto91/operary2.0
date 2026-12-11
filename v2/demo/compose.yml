@@ -1,0 +1,39 @@
+name: operary-private-demo
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: operary_private_demo
+      POSTGRES_PASSWORD: ${OPERARY_DEMO_DB_ADMIN_PASSWORD:?Start with the local launcher}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d operary_private_demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    build:
+      context: ..
+      dockerfile: demo/Dockerfile
+    init: true
+    environment:
+      OPERARY_DEMO_DB_ADMIN_PASSWORD: ${OPERARY_DEMO_DB_ADMIN_PASSWORD:?Start with the local launcher}
+      OPERARY_DEMO_DB_RUNTIME_PASSWORD: ${OPERARY_DEMO_DB_RUNTIME_PASSWORD:?Start with the local launcher}
+      OPERARY_DEMO_INPUT_KIND: ${OPERARY_DEMO_INPUT_KIND:-xlsx}
+    ports:
+      - "127.0.0.1:5175:5175"
+    volumes:
+      - type: bind
+        source: ${OPERARY_DEMO_INPUT:-.}
+        target: /input/demo
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "2", "http://127.0.0.1:5175/readyz"]
+      interval: 2s
+      timeout: 3s
+      retries: 90
+volumes:
+  database:

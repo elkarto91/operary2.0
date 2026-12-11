@@ -1,0 +1,59 @@
+/* Keep the type scale readable across dense architecture and inventory views. */
+button, input, select, textarea { font-family: inherit; }
+.heading-row h1, .metric strong, .panel h2, .catalog-intro h2, .connection h2, .empty-setup h2,
+.dialog h2, .section-title h2, .type-head h3 { font-family: var(--op-font-sans); letter-spacing: -.02em; }
+.heading-row { margin-top: 0; }
+.heading-row h1 { font-size: clamp(2rem, 4vw, 3.25rem); }
+.subtitle, .muted { font-size: .95rem; }
+.nav-item, .ghost, .primary, .text-button { font-size: .9rem; }
+.architecture-toolbar, .architecture-toolbar > div { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.architecture-toolbar { padding: 12px 16px; background: var(--op-panel); }
+.architecture-toolbar label { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-weight: bold; }
+.architecture-toolbar select, .architecture-filters input, .architecture-filters select {
+  max-width: 100%; min-height: 40px; padding: 7px 10px; color: var(--op-text);
+  background: var(--op-panel); border: 1px solid var(--op-border); border-radius: 6px;
+}
+.perspective-question { margin: 0 0 16px; color: var(--op-secondary); font-size: 1.1rem; }
+.architecture-tabs { display: flex; flex-wrap: wrap; gap: 4px 8px; border-bottom: 1px solid var(--op-border); margin: 0 0 18px; }
+.architecture-tabs button { background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--op-text); padding: 10px 10px 8px; }
+.architecture-tabs button[aria-current] { border-color: var(--op-action); color: var(--op-action); font-weight: bold; }
+.architecture-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+.architecture-heading h3 { margin: 0; font-size: 1.55rem; }
+.architecture-heading p, .architecture-heading span { color: var(--op-secondary); margin: 6px 0 0; }
+.architecture-filters { margin: 18px 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.architecture-filters label { display: grid; gap: 5px; min-width: 0; font-size: .9rem; font-weight: bold; }
+.architecture-canvas { border: 1px solid var(--op-border); border-radius: 10px; overflow: auto; max-height: 500px; background: #f4f8f6; }
+.architecture-canvas svg { display: block; min-width: min-content; }
+.architecture-lane { fill: #e6efeb; }
+.architecture-lane-label { fill: #234942; font-weight: bold; font-size: 15px; }
+.architecture-node { cursor: pointer; }
+.architecture-node rect { fill: #fff; stroke: #9db1ab; stroke-width: 1.3px; }
+.architecture-node text { fill: #14232b; font-size: 15px; }
+.architecture-node:hover rect, .architecture-node:focus-visible rect, .architecture-node.active rect { stroke: #00665f; stroke-width: 2.5px; fill: #ecfaf5; }
+.architecture-node.dimmed { opacity: .65; }
+.architecture-edge { fill: none; stroke: #396c62; stroke-width: 1.8px; }
+.architecture-edge.dimmed { opacity: .16; }
+.architecture-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; color: var(--op-secondary); font-size: .9rem; }
+.architecture-legend span { width: 24px; border-top: 2px solid var(--op-action); }
+.architecture-legend .dashed-key { border-top-style: dashed; margin-left: 8px; }
+.architecture-action { border-top: 1px solid var(--op-border); padding: 14px 0 2px; margin-top: 12px; }
+.architecture-action summary, .estate-panel summary { cursor: pointer; font-weight: bold; color: var(--op-action); }
+.architecture-action .graph-editor { margin-top: 12px; }
+.architecture-inspector, .map-empty { background: var(--op-surface); padding: 16px; border-radius: 8px; }
+.architecture-inspector h4, .architecture-inspector p { margin: 0 0 6px; }
+.architecture-inspector h4 { font-size: 1.2rem; }
+.architecture-links { list-style: none; padding: 0; margin: 8px 0 0; }
+.architecture-links li { display: grid; gap: 4px; border-top: 1px solid var(--op-border); padding: 10px 0; overflow-wrap: anywhere; }
+.graph-controls label, .graph-editor label, .landscape-form label { font-size: .9rem; }
+.graph-editor select, .graph-editor input, .graph-controls select, .landscape-form input, .landscape-form select { font-size: .95rem; }
+@media(max-width:700px) {
+  .architecture-toolbar > div { width: 100%; justify-content: space-between; }
+  .architecture-toolbar label { display: grid; }
+  .graph-panel { padding: 14px; }
+}
+.landscape-title h1 { font-size: clamp(1.85rem, 4vw, 3rem); letter-spacing: -.025em; margin: 0; }
+.architecture-display { display: flex; gap: 8px; margin: 0 0 10px; }
+.architecture-display button[aria-pressed=true] { border-color: var(--op-action); color: var(--op-action); background: var(--op-success-bg); }
+.architecture-table { border: 1px solid var(--op-border); border-radius: 8px; }
+.architecture-table td { text-transform: none; font-size: .9rem; }
+.architecture-table td .text-button { padding: 0; }
