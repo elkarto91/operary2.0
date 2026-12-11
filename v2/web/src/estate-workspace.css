@@ -1,0 +1,34 @@
+.estate-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr); gap: 18px; align-items: start; }
+.estate-panel { padding: 24px; }
+.estate-panel h2 { margin: 0 0 12px; font-size: 21px; }
+.estate-panel label { display: grid; gap: 5px; font-weight: 650; }
+.estate-panel input, .estate-panel select { min-width: 0; width: 100%; padding: 8px; }
+.estate-panel fieldset { border: 0; padding: 0; margin: 14px 0 0; display: grid; gap: 12px; min-width: 0; }
+.estate-panel details { margin-top: 16px; }
+.estate-header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 16px; }
+.estate-register { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.estate-register li { border: 1px solid var(--op-border, #d6dce2); border-radius: 8px; padding: 10px; }
+.estate-register small { display: block; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .estate-grid { grid-template-columns: 1fr; } }
+.estate-grid { grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr); }
+.estate-panel h2 { margin: 4px 0; font-size: clamp(1.5rem, 3vw, 2.25rem); }
+.estate-header p { color: var(--op-secondary); margin: 6px 0; }
+.estate-configure > label { margin-top: 15px; }
+.estate-distribution { background: #eef5f1; border: 1px solid #c9dcd3; border-radius: 10px; padding: 14px; margin: 18px 0; color: #14232b; }
+.estate-filter-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.estate-filter-heading h3 { margin: 0; font-size: 1.1rem; }
+.estate-bar { width: 100%; display: grid; grid-template-columns: minmax(105px, 1fr) minmax(45px, 2fr) 25px; text-align: start; gap: 12px; align-items: center; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 7px 6px; color: inherit; }
+.estate-bar:hover, .estate-bar[aria-pressed=true] { background: #fff; border-color: #7eaaa0; }
+.estate-bar-track { background: #d5e4de; border-radius: 4px; min-height: 8px; }
+.estate-bar-track > span { display: block; border-radius: inherit; min-height: 8px; background: #00665f; }
+.estate-search { margin: 16px 0; align-items: end; color: var(--op-secondary); }
+.estate-search label { width: min(380px, 100%); }
+.estate-panel input, .estate-panel select { min-height: 40px; border: 1px solid var(--op-border); border-radius: 6px; background: var(--op-panel); color: var(--op-text); }
+.estate-register { gap: 10px; }
+.estate-register li { padding: 0; }
+.estate-site-card { display: grid; gap: 6px; width: 100%; height: 100%; background: transparent; color: var(--op-text); border: 0; border-radius: inherit; padding: 13px; text-align: left; overflow-wrap: anywhere; }
+.estate-site-card:hover:not(:disabled) { background: #eef5f1; color: #14232b; }
+.estate-site-card > strong { font-size: 1.1rem; }
+.estate-site-card > :last-child { color: var(--op-action); font-weight: bold; }
+.estate-site-card small, .estate-site-card span { font-size: .9rem; }
+@media(max-width:1000px) { .estate-grid { grid-template-columns: 1fr; } }

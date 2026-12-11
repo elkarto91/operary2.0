@@ -68,6 +68,10 @@ bash v2/scripts/dev.sh up
 
 Open the [web workspace](http://127.0.0.1:5174/) and select **Try the demo** to follow the fictional packaging-line case. The walkthrough runs in the browser and uses no tenant, token, or database. Check [API health](http://127.0.0.1:8082/healthz) when running the API. Use `status`, `logs`, `restart`, and `down` to manage the local processes. To use protected features, follow [local development setup](docs/development.md) for a disposable PostgreSQL 16 database and a developer OIDC identity.
 
+### Open an estate workbook locally
+
+Use the [Docker workbook launcher](v2/demo/README.md) to open your own compatible workbook in the authenticated SiteAtlas workspace. The Estate view supports configurable hierarchy, site search, and nine architecture perspectives. Open a site to explore its inventory, relationship map, evidence, and change planning.
+
 > **Development preview.** This repository uses synthetic data and simulated external integrations. The API binds to loopback and the browser uses manual developer token entry.
 
 [![Foundation checks](https://github.com/elkarto91/operary2.0/actions/workflows/foundation.yml/badge.svg?branch=main)](https://github.com/elkarto91/operary2.0/actions/workflows/foundation.yml)

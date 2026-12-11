@@ -1,3 +1,4 @@
+import { perspectives, type Perspective } from './architecture-views'
 import ChangePlanning from './ChangePlanning'
 import SiteEvidence from './SiteEvidence'
 import SiteGraph from './SiteGraph'
@@ -11,14 +12,19 @@ interface Props {
   site: ClassifiedSite
   onBack: () => void
   onUpdated: () => void
+  perspective: Perspective
+  backLabel: string
 }
 const emptyArea: NewArea = {code:'',name:'',kind:'Production area'}
 const emptyEquipment: NewEquipment = {code:'',name:'',kind:'Process equipment',area_id:''}
 const emptyDeployment: NewDeployment = {instance_code:'',category:'',vendor:'',family:'',model:'',version:'',area_id:null,equipment_id:null}
 
-export default function SiteLandscape({auth,site,onBack,onUpdated}:Props) {
+export default function SiteLandscape({auth,site,onBack,onUpdated,perspective,backLabel}:Props) {
   const client=useMemo(()=>createClient(auth),[auth])
   const [state,setState]=useState<SiteStructure|null>(null)
+  const [viewOverride, setViewOverride] = useState<{ perspective: Perspective; view: 'map' | 'inventory' | 'evidence' | 'change' }>()
+  const lens = perspectives[perspective]
+  const view = viewOverride?.perspective === perspective ? viewOverride.view : lens.view
   const [mode,setMode]=useState<RecordMode>('area')
   const [area,setArea]=useState<NewArea>(emptyArea)
   const [equipment,setEquipment]=useState<NewEquipment>(emptyEquipment)
@@ -58,11 +64,18 @@ export default function SiteLandscape({auth,site,onBack,onUpdated}:Props) {
   }
   const areaName=(id:string|null)=>state?.areas.find(a=>a.id===id)?.name||'Site-level'
   return <section className="landscape">
-    <button className="ghost" onClick={onBack}>← Back to sites</button>
-    <div className="landscape-title"><div><div className="micro">SITE LANDSCAPE · SYNTHETIC RECORDS</div><h2>{site.name}</h2><p className="subtitle"><span className="mono">{site.code}</span> · {site.primary_type.replaceAll('-',' ')} · {site.capabilities.join(', ')}</p></div><span className="synthetic">● {site.classification}</span></div>
+    <button className="ghost" onClick={onBack}>← Back to {backLabel}</button>
+    <div className="landscape-title"><div><h1>{site.name}</h1><p className="subtitle"><span className="mono">{site.code}</span> · {site.primary_type.replaceAll('-',' ')} · {site.capabilities.join(', ')}</p></div><span className="synthetic">● {site.classification}</span></div>
     {error?<div role="alert" className="notice error">{error}</div>:null}
     {notice?<div role="status" className="notice success">{notice}</div>:null}
-    <div className="landscape-stats">
+    <p className="perspective-question">{lens.question}</p>
+    <nav className="architecture-tabs" aria-label="Site views">
+      {([['map', 'Architecture map'], ['inventory', 'Areas & inventory'], ['evidence', 'Evidence'], ['change', 'Change planning']] as const).map(([name, label]) =>
+        <button type="button" key={name} aria-current={view === name ? 'page' : undefined}
+          onClick={() => setViewOverride({ perspective, view: name })}>{label}</button>)}
+    </nav>
+    {busy && !state ? <p role="status">Loading site records…</p> : null}
+    {state && view === 'inventory' && <><div className="landscape-stats">
       <div className="card metric"><span>AREAS</span><strong>{state?.areas.length??'—'}</strong><small>Physical or functional zones</small></div>
       <div className="card metric"><span>EQUIPMENT</span><strong>{state?.equipment.length??'—'}</strong><small>Candidate/synthetic records</small></div>
       <div className="card metric"><span>TECH DEPLOYMENTS</span><strong>{state?.deployments.length??'—'}</strong><small>Recorded instances only</small></div>
@@ -78,7 +91,7 @@ export default function SiteLandscape({auth,site,onBack,onUpdated}:Props) {
         {!state||state.deployments.length===0?<p className="muted">No technology deployed instances have been recorded.</p>:
           <div className="deployment-list">{state.deployments.map(d=><div className="deployment-row" key={d.id}><span>◈</span><div><strong>{d.instance_code}</strong><small>{d.vendor} · {d.family} · {d.model}{d.version?' · '+d.version:''}</small><small>{areaName(d.area_id)} · {d.category} · {d.evidence_state}</small></div></div>)}</div>}
       </section>
-      <section className="card landscape-panel landscape-editor"><div className="micro">NEW SITE RECORD</div><h3>Build the site landscape</h3>
+      <section className="card landscape-panel landscape-editor"><div className="micro">NEW SITE RECORD</div><h3>Add an inventory record</h3>
         <p className="muted">Add only synthetic POC records in this development experience. Real deployment verification and source reconciliation are separate workflows.</p>
         <div className="editor-tabs" role="group" aria-label="Record type">
           <button className={mode==='area'?'selected':''} onClick={()=>setMode('area')}>Area</button>
@@ -110,8 +123,9 @@ export default function SiteLandscape({auth,site,onBack,onUpdated}:Props) {
         </form>
       </section>
     </div>
-    {state?<SiteGraph auth={auth} siteID={site.id} structure={state}/>:null}
-    {state?<SiteEvidence auth={auth} siteID={site.id}/>:null}
-    {state?<ChangePlanning auth={auth} siteID={site.id}/>:null}
+    </>}
+    {state && view === 'map' && <SiteGraph key={perspective} auth={auth} siteID={site.id} structure={state} perspective={perspective} />}
+    {state && view === 'evidence' ? <SiteEvidence auth={auth} siteID={site.id}/>:null}
+    {state && view === 'change' ? <ChangePlanning auth={auth} siteID={site.id}/>:null}
   </section>
 }

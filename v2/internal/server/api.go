@@ -30,6 +30,7 @@ func installRoutes(mux *http.ServeMux,verifier *identity.Verifier,database ReadS
    return database.Sites(ctx,p,tenant)
  }))
  installSiteAtlasRoutes(mux,verifier,database,logger)
+ installEstateRoutes(mux,verifier,database,logger)
  installExecutionRoutes(mux,verifier,database,logger)
 }
 

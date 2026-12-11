@@ -1,4 +1,26 @@
 /** API contract for Operary v2: authenticated, tenant-selected, no token persistence. */
+export interface EstateEntry { id: string; code: string; name: string }
+export interface EstateOrganisation extends EstateEntry { industry_id: string; site_count: number }
+export interface EstateLevel extends EstateEntry { organisation_id: string }
+export interface EstateUnit extends EstateLevel { level_id: string; parent_id: string | null }
+export interface EstateSite extends EstateEntry { organisation_id: string | null; unit_id: string | null }
+export interface Estate {
+  industries: EstateEntry[]
+  organisations: EstateOrganisation[]
+  levels: EstateLevel[]
+  units: EstateUnit[]
+  sites: EstateSite[]
+}
+export type EstateKind = 'industries' | 'organisations' | 'levels' | 'units'
+export interface NewEstateEntry {
+  code: string
+  name: string
+  industry_id?: string
+  organisation_id?: string
+  level_id?: string
+  parent_id?: string | null
+}
+
 export interface SiteType {
   id: string
   code: string
@@ -99,7 +121,7 @@ function sitePath(siteID: string): string {
 export function createClient(auth: AuthContext, http: Fetch = fetch, baseUrl = '') {
   if (!validateTenant(auth.tenant)) throw new Error('Invalid tenant ID')
   if (!auth.token.trim()) throw new Error('Authentication token required')
-  const request = async <T>(path: string, method: 'GET'|'POST'='GET', data?: unknown, signal?: AbortSignal): Promise<T> => {
+  const request = async <T>(path: string, method: 'GET'|'POST'|'PUT'='GET', data?: unknown, signal?: AbortSignal): Promise<T> => {
     const response = await http(baseUrl + path, {
       method,
       headers: {
@@ -119,6 +141,11 @@ export function createClient(auth: AuthContext, http: Fetch = fetch, baseUrl = '
     return await response.json() as T
   }
   return {
+    estate: (signal?: AbortSignal) => request<Estate>('/api/v2/siteatlas/estate', 'GET', undefined, signal),
+    createEstateEntry: (kind: EstateKind, input: NewEstateEntry) => request<{id: string}>('/api/v2/siteatlas/estate/' + kind, 'POST', input),
+    assignEstateSite: (site: string, organisation: string, unit: string | null) => request<{id: string}>(
+      '/api/v2/siteatlas/estate/sites/' + encodeURIComponent(site), 'PUT', { organisation_id: organisation, unit_id: unit },
+    ),
     catalog: (signal?: AbortSignal) => request<IndustryCatalog>('/api/v2/siteatlas/industry-templates/fmcg', 'GET', undefined, signal),
     bootstrap: () => request<IndustryCatalog>('/api/v2/siteatlas/industry-templates/fmcg/bootstrap', 'POST'),
     sites: (signal?: AbortSignal) => request<ClassifiedSite[]>('/api/v2/siteatlas/sites', 'GET', undefined, signal),
