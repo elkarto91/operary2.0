@@ -92,6 +92,7 @@ export default function SiteGraph({ auth, siteID, structure, perspective = 'ente
       {scoped && <span>{scoped.nodes.length} records · {scoped.edges.length} links</span>}
     </div>
     {error && <p role="alert" className="notice error">{error}</p>}
+    {graph?.partial && <p role="status" className="notice error">This graph is partial. Missing links or records do not establish that a dependency is absent.</p>}
     <div className="architecture-filters">
       <label>Search records<input type="search" value={query} placeholder="Name, product family or domain" onChange={event => {
         setQuery(event.target.value)
@@ -129,7 +130,7 @@ export default function SiteGraph({ auth, siteID, structure, perspective = 'ente
             <td>{edge.verification}</td>
           </tr>)}</tbody>
         </table>
-      </div> : <p>No relationships match the current filters.</p>}
+      </div> : <p>No relationships in the loaded records match the current filters.</p>}
     </> : !error && <p role="status">Loading relationship map…</p>}
     {selected && <section className="architecture-inspector" aria-labelledby="record-heading">
       <h4 id="record-heading">{selected.label}</h4>
@@ -140,7 +141,7 @@ export default function SiteGraph({ auth, siteID, structure, perspective = 'ente
           <span>{relationLabel(edge.relation)} · {edge.verification} · {edge.confidence} confidence</span>
           {edge.evidence_ref && <small>Evidence reference {edge.evidence_ref}</small>}
         </li>)}
-      </ul> : <p>No links match the current filters.</p>}
+      </ul> : <p>No links in the loaded records match the current filters.</p>}
     </section>}
     <details className="architecture-action">
       <summary>Explore dependency impact</summary>

@@ -83,9 +83,11 @@ jobs:
       - name: Verify migration ledger count
         run: |
           versions=$(psql -X -w -At -v ON_ERROR_STOP=1 -c "SELECT COUNT(*) FROM platform.schema_migrations")
-          test "$versions" = "20"
+          test "$versions" = "22"
       - name: Tenant isolation and history integration tests
         run: psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/tenant_isolation.sql
+      - name: Canonical projection and reference isolation tests
+        run: psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/canonical_schema.sql
       - name: Runtime role and verified actor lookup tests
         run: psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/principal_resolution.sql
       - name: Create disposable restricted API login
