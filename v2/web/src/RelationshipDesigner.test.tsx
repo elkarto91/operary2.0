@@ -6,7 +6,7 @@ const auth={tenant:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',token:'TEST_TOKEN'}
 describe('canonical relationship designer',()=>{
  it('renders governed authoring, scope and candidate semantics',()=>{
   const html=renderToStaticMarkup(<RelationshipDesigner auth={auth}/>)
-  expect(html).toContain('Relationship and interface designer')
+  expect(html).toContain('Interface contracts &amp; semantic types')
   expect(html).toContain('CANDIDATE · UNVERIFIED')
   expect(html).toContain('No custom types')
   expect(html).toContain('never included in installed topology')

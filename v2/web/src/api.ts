@@ -123,6 +123,7 @@ export function validateSite(input: CreateSite): string | null {
   if (new Set(input.capabilities).size !== input.capabilities.length) return 'Duplicate capability.'
   return null
 }
+export interface ActorProfile { id:string; display_name:string; roles:string[] }
 export type Fetch = typeof fetch
 function sitePath(siteID: string): string {
   if (!validateTenant(siteID)) throw new Error("Invalid site ID")
@@ -151,6 +152,7 @@ export function createClient(auth: AuthContext, http: Fetch = fetch, baseUrl = '
     return await response.json() as T
   }
   return {
+    me: (signal?:AbortSignal) => request<ActorProfile>('/api/v2/me','GET',undefined,signal),
     estate: (signal?: AbortSignal) => request<Estate>('/api/v2/siteatlas/estate', 'GET', undefined, signal),
     createEstateEntry: (kind: EstateKind, input: NewEstateEntry) => request<{id: string}>('/api/v2/siteatlas/estate/' + kind, 'POST', input),
     assignEstateSite: (site: string, organisation: string, unit: string | null) => request<{id: string}>(

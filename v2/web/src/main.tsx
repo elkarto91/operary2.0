@@ -11,6 +11,7 @@ import './site-evidence.css'
 import './site-intelligence.css'
 import './execution-workflows.css'
 import './architecture-workspace.css'
+import './enterprise-workbench.css'
 
 const element = document.getElementById('root')
 if (!element) throw new Error('Missing application mount point')

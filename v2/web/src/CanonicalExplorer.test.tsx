@@ -8,7 +8,7 @@ const auth={tenant:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',token:'synthetic-fixtu
 describe('Canonical explorer contract',()=>{
  it('displays reference boundary and local validation, no promotion action',()=>{
   const markup=renderToStaticMarkup(<CanonicalExplorer auth={auth}/>)
-  expect(markup).toContain('Canonical data explorer')
+  expect(markup).toContain('Source &amp; record register')
   expect(markup).toContain('Reference staging')
   expect(markup).toContain('Domain register')
   expect(markup).toContain('No browser upload or promotion is available')

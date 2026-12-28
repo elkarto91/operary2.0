@@ -168,13 +168,14 @@ export default function SiteGraph({ auth, siteID, structure, perspective = 'ente
       {scoped && <span>{scoped.nodes.length} records · {scoped.edges.length} links</span>}
     </div>
     {error && <p role="alert" className="notice error">{error}</p>}
-    {scope && <div className="architecture-action" role="status">
-      <strong>{scope.mode==='focus' ? 'Focused neighborhood' : 'Site anchor page'}</strong><p>
-      {scope.anchor_ids.length} anchor records · {graph?.nodes.length??0} loaded records including linked endpoints · {graph?.edges.length??0} links on this edge page.
-      {scope.site_complete ? ' All explicit site-scoped graph records are covered.' : ' This is a bounded, filtered or focused scope, not the complete site graph.'}</p>
-      {scope.unresolved_endpoints>0 && <p className="notice error">{scope.unresolved_endpoints} endpoints could not be resolved. Their relationship records remain in the link register; refresh before assessing impact.</p>}
-      <p className="muted">Pages are live and ordered by stable record ID. The architecture perspective filters only loaded records. Missing links are not evidence of absence.</p>
+    {scope && <div className="wb-graph-scope" role="status">
+      <strong>{scope.mode==='focus' ? 'Focused neighborhood' : 'Site anchor page'}</strong>
+      <span className={scope.site_complete?'wb-scope-status':'wb-scope-partial'}>{scope.site_complete?'Site scope complete':'PARTIAL OR FILTERED SCOPE'}</span>
+      <p>{scope.anchor_ids.length} anchors · {graph?.nodes.length??0} loaded records · {graph?.edges.length??0} links</p>
+      {scope.unresolved_endpoints>0 && <p className="notice error">{scope.unresolved_endpoints} endpoints could not be resolved; original relationship records remain in the register.</p>}
+      <p>Live scope, not an inventory completeness claim. Missing links are not evidence of absence.</p>
     </div>}
+    <details className="wb-graph-filters"><summary>Filter & search site records{query?' · '+query:''}{domain?' · '+domains[domain as keyof typeof domains]:''}</summary>
     <form className="architecture-filters" onSubmit={event=>{
       event.preventDefault()
       if(scopeRoot) browse()
@@ -197,7 +198,7 @@ export default function SiteGraph({ auth, siteID, structure, perspective = 'ente
       <label>Relationship direction<select value={rawDirection} disabled={loading} onChange={event=>{setRawDirection(event.target.value as typeof rawDirection);changeFilters()}}>
         <option value="both">Both incoming and outgoing</option><option value="incoming">Incoming to anchors</option><option value="outgoing">Outgoing from anchors</option>
       </select></label>
-    </form>
+    </form></details>
     <div className="graph-controls" aria-label="Graph page controls">
       {scopeRoot ? <button className="ghost" onClick={browse} disabled={loading}>Back to site browse</button> : <>
         <button className="ghost" disabled={loading||!nodeHistory.length} onClick={previousNodes}>Previous node page</button>
@@ -207,7 +208,7 @@ export default function SiteGraph({ auth, siteID, structure, perspective = 'ente
       <button className="ghost" disabled={loading||!scope?.edges_remaining} onClick={nextEdges}>Next relationship page</button>
       <button className="ghost" disabled={loading} onClick={()=>setRevision(value=>value+1)}>Refresh scope</button>
     </div>
-    <div className="architecture-filters">
+    <div className="wb-graph-focus">
       <label>Focus on a loaded record<select value={root} disabled={loading} onChange={event=>{select(event.target.value);setFocus(event.target.value)}}>
         <option value="">Select a record</option>
         {graph?.nodes.map(item => <option value={item.id} key={item.id}>{item.label} · {item.id.slice(0,8)}</option>)}
@@ -215,6 +216,7 @@ export default function SiteGraph({ auth, siteID, structure, perspective = 'ente
       <button className="primary" disabled={!root||loading} onClick={()=>openFocus(root)}>Expand selected record</button>
       {focus && <button className="ghost" onClick={()=>setFocus('')}>Show loaded scope</button>}
     </div>
+    <div className="wb-graph-grid"><div className="wb-graph-main">
     {scoped ? <>
       <div className="architecture-display" role="group" aria-label="Relationship display">
         <button className="ghost" type="button" aria-pressed={display === 'map'} onClick={() => setDisplay('map')}>Map</button>
@@ -240,9 +242,12 @@ export default function SiteGraph({ auth, siteID, structure, perspective = 'ente
         </li>)}
       </ul>}
     </> : !error && <p role="status">Loading relationship map…</p>}
+    </div><aside className="wb-graph-inspector" aria-label="Architecture record inspector"><div className="micro">RECORD INSPECTOR</div>
+    {!selected && <><h4>Select a graph record</h4><p>Choose a node or a loaded record to inspect its explicit links, evidence state and dependencies.</p></>}
     {selected && <section className="architecture-inspector" aria-labelledby="record-heading">
       <h4 id="record-heading">{selected.label}</h4>
       <p>{domains[selected.domain]} · {selected.state}</p>
+      <p className="mono">{selected.id}</p>
       {scoped?.edges.some(edge => edge.from === root || edge.to === root) ? <ul className="architecture-links">
         {scoped.edges.filter(edge => edge.from === root || edge.to === root).map(edge => <li key={edge.id}>
           <strong>{labels.get(edge.from)} → {labels.get(edge.to)}</strong>
@@ -251,7 +256,7 @@ export default function SiteGraph({ auth, siteID, structure, perspective = 'ente
         </li>)}
       </ul> : <p>No links are displayed for this record in the loaded scope. Expand it to query its neighborhood.</p>}
     </section>}
-    <details className="architecture-action">
+    <details className="architecture-action" open={!!selected}>
       <summary>Explore dependency impact</summary>
       <p className="muted">Select a record above to run the impact preview across the site graph. The preview flags unverified links. Connectivity alone is not evidence of operational dependency.</p>
       <div className="graph-controls">
@@ -270,6 +275,7 @@ export default function SiteGraph({ auth, siteID, structure, perspective = 'ente
           : <p>{impact.incomplete ? "No directed dependencies returned within this incomplete traversal." : "No directed dependencies found within the requested depth."}</p>}
       </div>}
     </details>
+    </aside></div>
     <details className="architecture-action">
       <summary>Add a relationship</summary>
       <form className="graph-editor" onSubmit={event => void add(event)}>

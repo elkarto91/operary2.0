@@ -9,9 +9,11 @@ import DemoWorkspace from './DemoWorkspace'
 import CanonicalExplorer from './CanonicalExplorer'
 import RelationshipDesigner from './RelationshipDesigner'
 import ReferenceImportPreview from './ReferenceImportPreview'
-import type { AuthContext, ClassifiedSite, CreateSite, IndustryCatalog } from './api'
+import WorkbenchCommand, { type WorkspaceView } from './WorkbenchChrome'
+import WorkspaceOverview from './WorkspaceOverview'
+import type { ActorProfile, AuthContext, ClassifiedSite, CreateSite, IndustryCatalog } from './api'
 
-type Tab = 'estate' | 'overview' | 'sites' | 'types' | 'execution' | 'explorer' | 'designer'
+type Tab = WorkspaceView
 const tabCopy: Record<Tab, {crumb: string; title: string; subtitle: string}> = {
   estate: {crumb: 'Estate', title: 'Organisation estate', subtitle: 'Define your industries and organise sites in a hierarchy that fits your organisation.'},
   overview: {crumb: 'Overview', title: 'Your industrial estate', subtitle: 'A single perspective on sites, capabilities and the technologies that support them.'},
@@ -27,10 +29,12 @@ function App({ initialAuth = null }: { initialAuth?: AuthContext | null } = {}) 
   const [token, setToken] = useState('')
   const [auth, setAuth] = useState<AuthContext | null>(initialAuth)
   const [catalog, setCatalog] = useState<IndustryCatalog | null>(null)
+  const [actor,setActor]=useState<ActorProfile|null>(null)
+  const [actorChecked,setActorChecked]=useState(false)
   const [sites, setSites] = useState<ClassifiedSite[]>([])
   const [perspective, setPerspective] = useState<Perspective>('enterprise')
   const [returnToEstate, setReturnToEstate] = useState(false)
-  const [tab, setTab] = useState<Tab>('estate')
+  const [tab, setTab] = useState<Tab>('overview')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -43,6 +47,14 @@ function App({ initialAuth = null }: { initialAuth?: AuthContext | null } = {}) 
   const [capabilities, setCapabilities] = useState<string[]>([])
 
   const client = useMemo(() => auth ? createClient(auth) : null, [auth])
+  const canDesign=!!actor?.roles.includes('tenant_admin')
+  useEffect(()=>{
+    setActor(null);setActorChecked(false)
+    if(!client)return
+    const ctrl=new AbortController()
+    client.me(ctrl.signal).then(profile=>{if(!ctrl.signal.aborted){setActor(profile);setActorChecked(true)}}).catch(()=>{if(!ctrl.signal.aborted)setActorChecked(true)})
+    return()=>ctrl.abort()
+  },[client])
   const load = useCallback(async (signal?: AbortSignal) => {
     if (!client) return
     setBusy(true)
@@ -79,8 +91,8 @@ function App({ initialAuth = null }: { initialAuth?: AuthContext | null } = {}) 
     setToken('')
   }
   const disconnect = () => {
-    setAuth(null);setCatalog(null);setSites([]);setError('');setMessage('')
-    setSiteName('');setSiteCode('');setSiteType('');setCapabilities([]);setShowCreate(false);setSelectedSite(null);setTab('estate')
+    setAuth(null);setActor(null);setActorChecked(false);setCatalog(null);setSites([]);setError('');setMessage('')
+    setSiteName('');setSiteCode('');setSiteType('');setCapabilities([]);setShowCreate(false);setSelectedSite(null);setTab('overview')
   }
   const bootstrap = async () => {
     if (!client) return
@@ -110,35 +122,43 @@ function App({ initialAuth = null }: { initialAuth?: AuthContext | null } = {}) 
     } catch(e) {setError(errorMessage(e))}
     finally {setBusy(false)}
   }
+  const navigate=(view:Tab)=>{
+    setShowCreate(false);setSelectedSite(null);setReturnToEstate(false);setTab(view)
+    setMessage('');setError('')
+    window.scrollTo({top:0,behavior:'auto'})
+  }
+  const openSite=(id:string)=>{
+    const site=sites.find(x=>x.id===id)
+    if(!site)return
+    setSelectedSite(site);setReturnToEstate(false);setTab('sites')
+    window.scrollTo({top:0,behavior:'auto'})
+  }
   const filtered = sites.filter(s => [s.name,s.code,s.primary_type,...s.capabilities].some(v=>v.toLowerCase().includes(search.trim().toLowerCase())))
-  const techCategories = new Set(catalog?.site_types.flatMap(s=>s.expected_technologies) ?? [])
 
   if (demoOpen) return <DemoWorkspace onExit={() => setDemoOpen(false)} />
 
   return <div className="shell">
     <aside className="sidebar">
       <a className="brand" href="/" aria-label="Operary home"><img src="/brand/operary-lockup-dark.svg" width="178" height="52" alt="Operary" /></a>
-      <div className="section-caption">PRODUCTS</div>
-      <nav aria-label="Main navigation">
-        <button className="nav-item selected" onClick={()=>setTab('estate')}><span>◈</span> SiteAtlas <small>ACTIVE</small></button>
-        <button className={`nav-item ${tab==='execution'?'selected':''}`} onClick={()=>setTab('execution')}><span>⇄</span> Execution <small>POC</small></button>
-      </nav>
-      <div className="section-caption lower">SITEATLAS</div>
+      <div className="wb-edition">SiteAtlas · industrial architecture <span>V2 · DEV</span></div>
+      <div className="section-caption">SITEATLAS</div>
       <nav aria-label="SiteAtlas views">
-        <button className={`nav-item ${tab==='estate'?'sub-selected':''}`} onClick={()=>setTab('estate')}><span>◇</span> Estate</button>
-        <button className={`nav-item ${tab==='overview'?'sub-selected':''}`} onClick={()=>setTab('overview')}><span>▦</span> Overview</button>
-        <button className={`nav-item ${tab==='sites'?'sub-selected':''}`} onClick={()=>{setSelectedSite(null);setTab('sites')}}><span>⌂</span> Sites & capabilities</button>
-        <button className={`nav-item ${tab==='types'?'sub-selected':''}`} onClick={()=>setTab('types')}><span>▤</span> Industry templates</button>
+        <button className={`nav-item ${tab==='overview'?'sub-selected':''}`} aria-current={tab==='overview'?'page':undefined} onClick={()=>navigate('overview')}><span>▦</span> Overview</button>
+        <button className={`nav-item ${tab==='estate'?'sub-selected':''}`} aria-current={tab==='estate'?'page':undefined} onClick={()=>navigate('estate')}><span>◇</span> Organisation estate</button>
+        <button className={`nav-item ${tab==='sites'?'sub-selected':''}`} aria-current={tab==='sites'?'page':undefined} onClick={()=>navigate('sites')}><span>⌂</span> Sites & capabilities</button>
+        <button className={`nav-item ${tab==='types'?'sub-selected':''}`} aria-current={tab==='types'?'page':undefined} onClick={()=>navigate('types')}><span>▤</span> Industry templates</button>
       </nav>
       <div className="section-caption lower">CANONICAL WORKSPACE</div>
       <nav aria-label="Canonical data views">
-        <button className={`nav-item ${tab==='explorer'?'sub-selected':''}`} aria-current={tab==='explorer'?'page':undefined} onClick={()=>{setShowCreate(false);setTab('explorer')}}><span>▥</span> Data explorer</button>
-        <button className={`nav-item ${tab==='designer'?'sub-selected':''}`} aria-current={tab==='designer'?'page':undefined} onClick={()=>{setShowCreate(false);setTab('designer')}}><span>⇢</span> Relationship designer</button>
+        <button className={`nav-item ${tab==='explorer'?'sub-selected':''}`} aria-current={tab==='explorer'?'page':undefined} disabled={!!auth&&!canDesign} title={!!auth&&!canDesign?'Tenant administrator access required':undefined} onClick={()=>navigate('explorer')}><span>▥</span> Data explorer</button>
+        <button className={`nav-item ${tab==='designer'?'sub-selected':''}`} aria-current={tab==='designer'?'page':undefined} disabled={!!auth&&!canDesign} title={!!auth&&!canDesign?'Tenant administrator access required':undefined} onClick={()=>navigate('designer')}><span>⇢</span> Relationship designer</button>
       </nav>
+      <div className="section-caption lower">EXECUTION</div>
+      <nav aria-label="Execution workspace"><button className={`nav-item ${tab==='execution'?'sub-selected':''}`} aria-current={tab==='execution'?'page':undefined} onClick={()=>navigate('execution')}><span>⇄</span> Execution <small>POC</small></button></nav>
       <div className="sidebar-bottom"><span className="status-dot" /> V2 DEVELOPMENT BUILD <p>Read-only OT boundary · Synthetic data</p></div>
     </aside>
     <div className="workspace">
-      <header className="topbar"><div className="breadcrumb">WORKSPACE <span>/</span> {tab==='execution'?'EXECUTION':'SITEATLAS'} <span>/</span> <b>{tabCopy[tab].crumb}</b></div><div className="session-status">{auth?'TENANT CONNECTED':'NOT CONNECTED'} <span className={auth?'live-dot':'idle-dot'} /></div></header>
+      <header className="topbar"><div className="breadcrumb">WORKSPACE <span>/</span> {tab==='execution'?'EXECUTION':'SITEATLAS'} <span>/</span> <b>{tabCopy[tab].crumb}</b></div><div className="wb-topbar-actions"><WorkbenchCommand current={tab} onNavigate={navigate} canDesign={!auth||canDesign}/><div className="session-status">{auth?'TENANT CONNECTED':'NOT CONNECTED'} <span className={auth?'live-dot':'idle-dot'} /></div></div></header>
       <main className="main">
 
         {!(tab === 'sites' && selectedSite) && <div className="heading-row"><div><h1>{tabCopy[tab].title}</h1><p className="subtitle">{tabCopy[tab].subtitle}</p></div>{catalog&&auth&&['estate','overview','sites'].includes(tab)&&!selectedSite?<button className="primary" onClick={()=>{setSelectedSite(null);setShowCreate(true);setTab('sites')}}>＋ Add a site</button>:null}</div>}
@@ -154,13 +174,13 @@ function App({ initialAuth = null }: { initialAuth?: AuthContext | null } = {}) 
           <p>Run the local Docker launcher to open a signed demo session. Run it again whenever the 24-hour session expires.</p>
           <a href="https://github.com/elkarto91/operary2.0/tree/main/v2/demo">Open local credential setup ↗</a>
         </details><p className="form-footnote">For production, replace manual token entry with approved OIDC login.</p></form></section></>:<>
-          <div className="toolbar architecture-toolbar">
+          <div className="toolbar architecture-toolbar wb-sessionbar">
             {['estate','overview','sites','types'].includes(tab) ? <label>Architecture perspective<select value={perspective}
               onChange={event => setPerspective(event.target.value as Perspective)}>
               {(Object.keys(perspectives) as Perspective[]).map(key =>
                 <option key={key} value={key}>{perspectives[key].title}</option>)}
             </select></label> : <span /> }
-            <div><span className="status-pill"><span className="status-dot"/> API SESSION ACTIVE</span><button className="ghost" onClick={disconnect}>Disconnect</button></div>
+            <div className="wb-session-controls"><span className="status-pill"><span className="status-dot"/> API SESSION ACTIVE</span><span className="wb-tenant" title={auth.tenant}>Tenant {auth.tenant.slice(0,8)}</span><span className="wb-role">{canDesign?'Tenant admin':actor?.roles.length?actor.roles[0].replaceAll('_',' '):actorChecked?'Access not confirmed':'Checking access…'}</span><button className="ghost" onClick={disconnect}>Disconnect</button></div>
           </div>
           {error?<div role="alert" className="notice error"><strong>Action required</strong> {error}<button aria-label="Dismiss error" onClick={()=>setError('')}>×</button></div>:null}
           {message?<div role="status" className="notice success">{message}<button aria-label="Dismiss message" onClick={()=>setMessage('')}>×</button></div>:null}
@@ -170,17 +190,8 @@ function App({ initialAuth = null }: { initialAuth?: AuthContext | null } = {}) 
             setSelectedSite(site)
             setReturnToEstate(true)
             setTab('sites')
-          }}/>:tab==='execution'?<ExecutionWorkspace auth={auth}/>:tab==='explorer'?<><ReferenceImportPreview key={'preflight-'+auth.tenant}/><CanonicalExplorer key={auth.tenant} auth={auth}/></>:tab==='designer'?<RelationshipDesigner key={auth.tenant} auth={auth}/>:!catalog?<section className="empty-setup card"><div className="micro">SETUP · STEP 01</div><h2>Start with an industry template.</h2><p>The platform is industry-independent. FMCG is the first predefined template, offering a reference catalogue of site archetypes and operational capabilities. Enabling it does not create equipment or assert actual deployments.</p><button className="primary" disabled={busy} onClick={()=>void bootstrap()}>{busy?'Enabling…':'Enable FMCG template'} <span>→</span></button><p className="form-footnote">Requires tenant administrator privileges.</p></section>:<>
-            {selectedSite&&tab==='sites'&&auth?<SiteLandscape key={selectedSite.id} auth={auth} site={selectedSite} perspective={perspective} backLabel={returnToEstate ? "Estate" : "sites"} onBack={()=>{setSelectedSite(null); if (returnToEstate) setTab("estate")}} onUpdated={()=>{if(client)void client.sites().then(setSites).catch(()=>{})}}/>:tab==='overview'?<>
-              <div className="metrics">
-                <div className="metric card"><span>REGISTERED SITES</span><strong>{sites.length.toString().padStart(2,'0')}</strong><small>Physical site profiles</small></div>
-                <div className="metric card"><span>SITE ARCHETYPES</span><strong>{catalog.site_types.length.toString().padStart(2,'0')}</strong><small>Reusable FMCG definitions</small></div>
-                <div className="metric card"><span>OPERATIONS</span><strong>{catalog.capabilities.length.toString().padStart(2,'0')}</strong><small>Supported capabilities</small></div>
-                <div className="metric card"><span>TECH CATEGORIES</span><strong>{techCategories.size.toString().padStart(2,'0')}</strong><small>Reference expectations only</small></div>
-              </div>
-              <div className="content-grid"><section className="card panel"><div className="panel-header"><div><div className="micro">ESTATE OVERVIEW</div><h2>Sites in your estate</h2></div><button className="text-button" onClick={()=>setTab('sites')}>View all →</button></div>{sites.length===0?<Empty message="No sites registered yet." detail="Create a synthetic site to explore its operational classification."/>:<div className="site-list">{sites.slice(0,5).map(s=><SiteRow key={s.id} site={s} onSelect={()=>{setSelectedSite(s);setReturnToEstate(false);setTab("sites")}}/>)}</div>}</section>
-              <section className="card panel accent-panel"><div className="micro">REFERENCE INTELLIGENCE</div><h2>Built for many industrial worlds.</h2><p>Start with FMCG. Classify a site as malting, distilling, packaging, warehousing—or combine capabilities in one physical facility.</p><div className="info-divider"/><p className="important"><span>◎</span> A site-type recommendation is not proof that an asset is installed.</p><button className="text-button" onClick={()=>setTab('types')}>Explore site archetypes →</button></section></div>
-            </>:tab==='types'?<><div className="catalog-intro card"><div><div className="micro">INDUSTRY PACK / 01</div><h2>Fast Moving Consumer Goods</h2><p>Published template · Version {catalog.version} · {catalog.site_types.length} archetypes · {catalog.capabilities.length} capabilities</p></div><span className="published">● PUBLISHED</span></div><div className="section-title"><h2>Site archetypes</h2><span>Expected technologies are suggestions, not confirmed deployments.</span></div><div className="type-grid">{catalog.site_types.map((t,index)=><article className="type-card card" key={t.id}><div className="type-icon">{['◫','◈','⌂','▥','◉','⊙'][index%6]}</div><div className="type-head"><h3>{t.name}</h3><span>v{t.version}</span></div><div className="type-code">{t.code}</div><div className="type-tags">{t.expected_technologies.map(x=><span key={x}>{x.replaceAll('-',' ')}</span>)}</div><div className="type-footer">REFERENCE ONLY <span>↗</span></div></article>)}</div>{auth?<IndustryDesigner auth={auth}/>:null}</>:<>
+          }}/>:tab==='execution'?<ExecutionWorkspace auth={auth}/>:(tab==='explorer'||tab==='designer')&&!canDesign?<section className="card empty-setup"><h2>{actorChecked?'Tenant administrator access required':'Checking workspace access…'}</h2><p>Canonical evidence and candidate authoring require a verified tenant administrator. Site-scoped views remain available where your role permits.</p><button className="ghost" onClick={()=>navigate('sites')}>Open sites & capabilities</button></section>:tab==='explorer'?<><CanonicalExplorer key={auth.tenant} auth={auth}/><details className="wb-import-disclosure card" open><summary>Local reference bundle precheck</summary><ReferenceImportPreview key={'preflight-'+auth.tenant}/></details></>:tab==='designer'?<RelationshipDesigner key={auth.tenant} auth={auth}/>:!catalog?<section className="empty-setup card"><div className="micro">SETUP · STEP 01</div><h2>Start with an industry template.</h2><p>The platform is industry-independent. FMCG is the first predefined template, offering a reference catalogue of site archetypes and operational capabilities. Enabling it does not create equipment or assert actual deployments.</p><button className="primary" disabled={busy} onClick={()=>void bootstrap()}>{busy?'Enabling…':'Enable FMCG template'} <span>→</span></button><p className="form-footnote">Requires tenant administrator privileges.</p></section>:<>
+            {selectedSite&&tab==='sites'&&auth?<SiteLandscape key={selectedSite.id} auth={auth} site={selectedSite} perspective={perspective} backLabel={returnToEstate ? "Estate" : "sites"} onBack={()=>{setSelectedSite(null); if (returnToEstate) setTab("estate")}} onUpdated={()=>{if(client)void client.sites().then(setSites).catch(()=>{})}}/>:tab==='overview'?<WorkspaceOverview sites={sites} catalog={catalog} onNavigate={navigate} onOpenSite={openSite} canDesign={canDesign}/>:tab==='types'?<><div className="catalog-intro card"><div><div className="micro">INDUSTRY PACK / 01</div><h2>Fast Moving Consumer Goods</h2><p>Published template · Version {catalog.version} · {catalog.site_types.length} archetypes · {catalog.capabilities.length} capabilities</p></div><span className="published">● PUBLISHED</span></div><div className="section-title"><h2>Site archetypes</h2><span>Expected technologies are suggestions, not confirmed deployments.</span></div><div className="type-grid">{catalog.site_types.map((t,index)=><article className="type-card card" key={t.id}><div className="type-icon">{['◫','◈','⌂','▥','◉','⊙'][index%6]}</div><div className="type-head"><h3>{t.name}</h3><span>v{t.version}</span></div><div className="type-code">{t.code}</div><div className="type-tags">{t.expected_technologies.map(x=><span key={x}>{x.replaceAll('-',' ')}</span>)}</div><div className="type-footer">REFERENCE ONLY <span>↗</span></div></article>)}</div>{auth?<IndustryDesigner auth={auth}/>:null}</>:<>
               <div className="site-tools"><label className="search-field"><span>⌕</span><input aria-label="Search sites" placeholder="Search sites, types or capabilities…" value={search} onChange={e=>setSearch(e.target.value)}/></label><span>{filtered.length} SITES</span></div>
               <section className="card table-panel"><table><thead><tr><th>SITE</th><th>PRIMARY TYPE</th><th>CAPABILITIES</th><th>RECORDED ASSETS</th><th>CLASSIFICATION</th></tr></thead><tbody>{filtered.map(s=><tr key={s.id}><td><button className="site-link" onClick={()=>{setSelectedSite(s);setReturnToEstate(false)}}><strong>{s.name}</strong><small>{s.code}</small></button></td><td>{s.primary_type.replaceAll('-',' ')}</td><td><div className="compact-tags">{s.capabilities.map(c=><span key={c}>{c.replaceAll('-',' ')}</span>)}</div></td><td>{s.recorded_deployments}</td><td><span className="synthetic">● {s.classification}</span></td></tr>)}</tbody></table>{filtered.length===0?<Empty message="No matching sites" detail={sites.length?'Adjust your search terms.':'Add a synthetic site to begin.'}/>:null}</section>
             </>}
@@ -195,8 +206,5 @@ function App({ initialAuth = null }: { initialAuth?: AuthContext | null } = {}) 
 
 function Empty({message,detail}:{message:string;detail:string}){
   return <div className="empty"><div>▧</div><strong>{message}</strong><p>{detail}</p></div>
-}
-function SiteRow({site,onSelect}:{site:ClassifiedSite;onSelect:()=>void}){
-  return <button type="button" className="site-row site-row-button" onClick={onSelect}><div className="site-tile">⌂</div><div><strong>{site.name}</strong><small>{site.code} · {site.primary_type.replaceAll('-',' ')}</small></div><div className="site-row-right"><span>{site.capabilities.length} capabilities</span><small>{site.recorded_deployments} deployments recorded</small></div></button>
 }
 export default App

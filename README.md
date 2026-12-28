@@ -84,3 +84,5 @@ Use the [Docker workbook launcher](v2/demo/README.md) to open your own compatibl
 See [canonical data contract v1](docs/Canonical_Data_Contract_v1.md) for the additive migration, reference-only import, and staged rollout.
 
 - [Canonical workspace incremental implementation](docs/Canonical_Workspace_v1.md): explorer, candidate relationship design, and scoped graph navigation.
+
+- [Enterprise workbench UX](docs/Enterprise_Workbench_UX_v1.md): navigation, operational overview, review panels, role-aware access and focused graph inspection.

@@ -1,9 +1,9 @@
-import { useId } from 'react'
+import { useId, useRef, useState } from 'react'
 import { domains, relationLabel, type architectureScope, type Domain } from './architecture-views'
 
 type MapData = ReturnType<typeof architectureScope>
 const nodeWidth = 188
-const rowGap = 70
+const rowGap = 76
 const columnGap = 242
 const maxNodes = 36
 
@@ -12,6 +12,8 @@ export default function ArchitectureMap({ nodes, edges, selected, onSelect }: Pi
   onSelect: (id: string) => void
 }) {
   const arrow = useId()
+  const [zoom,setZoom]=useState(1)
+  const canvas=useRef<HTMLDivElement>(null)
   if (!nodes.length) return <p className="map-empty">No matching architecture records. Try another perspective or clear the filters.</p>
   if (nodes.length > maxNodes || edges.length > 100) return <p className="map-empty">
     {nodes.length} records and {edges.length} links match. Search for a record or select a focus node to display a smaller map.
@@ -34,8 +36,16 @@ export default function ArchitectureMap({ nodes, edges, selected, onSelect }: Pi
   const height = 100 + Math.max(...lanes.map(lane => lane.nodes.length)) * rowGap
   const activeNodes = new Set(edges.filter(edge => edge.from === selected || edge.to === selected).flatMap(edge => [edge.from, edge.to]))
 
-  return <div className="architecture-canvas" tabIndex={0} aria-label="Scrollable architecture map">
-    <svg width={width} height={height} aria-label="Site architecture grouped by technology domain">
+  return <div className="wb-map-wrapper">
+    <div className="wb-map-tools" aria-label="Map zoom controls">
+      <button type="button" className="ghost" aria-label="Zoom out" disabled={zoom<=.45} onClick={()=>setZoom(z=>Math.max(.45,z-.15))}>−</button>
+      <span>{Math.round(zoom*100)}%</span>
+      <button type="button" className="ghost" aria-label="Zoom in" disabled={zoom>=2} onClick={()=>setZoom(z=>Math.min(2,z+.15))}>+</button>
+      <button type="button" className="ghost" onClick={()=>{const available=canvas.current?.clientWidth??width;setZoom(Math.max(.45,Math.min(1,(available-12)/width)))}}>Fit width</button>
+      <button type="button" className="ghost" onClick={()=>setZoom(1)}>Reset zoom</button>
+    </div>
+    <div ref={canvas} className="architecture-canvas" tabIndex={0} aria-label="Scrollable architecture map">
+    <svg width={Math.round(width*zoom)} height={Math.round(height*zoom)} viewBox={`0 0 ${width} ${height}`} aria-label="Site architecture grouped by technology domain">
       <defs><marker id={arrow} markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="context-stroke" strokeWidth="1.5" /></marker></defs>
       {lanes.map(({ domain }, column) => <g key={domain}>
         <rect className="architecture-lane" x={12 + column * columnGap} y={12} width={214} height={height - 24} rx={10} />
@@ -51,8 +61,8 @@ export default function ArchitectureMap({ nodes, edges, selected, onSelect }: Pi
         const end = b.x + (leftToRight && !sameLane ? 0 : nodeWidth)
         const mid = sameLane ? start + 18 : (start + end) / 2
         const relevant = !selected || edge.from === selected || edge.to === selected
-        const sourceY = a.y + 24
-        const targetY = b.y + 24
+        const sourceY = a.y + 28
+        const targetY = b.y + 28
         return <path key={edge.id} d={`M ${start},${sourceY} C ${mid},${sourceY} ${mid},${targetY} ${end},${targetY}`}
           className={`architecture-edge ${relevant ? '' : 'dimmed'}`} strokeDasharray={edge.verification === 'verified' ? undefined : '6 4'} markerEnd={`url(#${arrow})`}>
           <title>{relationLabel(edge.relation)} · {edge.verification}</title>
@@ -69,11 +79,12 @@ export default function ArchitectureMap({ nodes, edges, selected, onSelect }: Pi
               onSelect(node.id)
             }
           }}>
-          <rect x={x} y={y} width={nodeWidth} height={48} rx={7} />
-          <text x={x + 10} y={y + 28}>{label}</text>
-          <title>{node.label} · {node.state}</title>
+          <rect x={x} y={y} width={nodeWidth} height={56} rx={7} />
+          <text x={x + 10} y={y + 23}>{label}</text>
+          <text className="wb-node-state" x={x + 10} y={y + 41}>{node.state} · {node.id.slice(0,8)}</text>
+          <title>{node.label} · {node.state} · {node.id}</title>
         </g>
       })}
     </svg>
-  </div>
+  </div></div>
 }
