@@ -67,7 +67,7 @@ export interface NewDeployment {
 }
 export interface GraphNode { id:string; entity_kind:string; entity_id:string; label:string; state:string }
 export interface GraphEdge { id:string; from:string; to:string; relation:string; state:string; confidence:string; evidence_ref:string; verification:string }
-export interface GraphView { site_id:string; nodes:GraphNode[]; edges:GraphEdge[] }
+export interface GraphView { site_id:string; nodes:GraphNode[]; edges:GraphEdge[]; partial?:boolean }
 export interface NewRelation { from_kind:string; from_id:string; to_kind:string; to_id:string; relation:string; evidence_ref:string }
 export interface ImpactPreview { root_id:string; direction:string; max_depth:number; affected:{node_id:string;label:string;depth:number;evidence:string;confidence:string}[]; unverified_edges:number; incomplete:boolean }
 export interface EvidenceAssertionInput { edge_id:string;record_key:string;field:string;value:string }

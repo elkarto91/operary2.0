@@ -78,3 +78,7 @@ Use the [Docker workbook launcher](v2/demo/README.md) to open your own compatibl
 [![Public file checks](https://github.com/elkarto91/operary2.0/actions/workflows/public-files.yml/badge.svg?branch=main)](https://github.com/elkarto91/operary2.0/actions/workflows/public-files.yml)
 
 [Architecture](docs/architecture.md) · [Development guide](docs/development.md) · [Security policy](SECURITY.md) · [License](License.md)
+
+### Canonical data model
+
+See [canonical data contract v1](docs/Canonical_Data_Contract_v1.md) for the additive migration, reference-only import, and staged rollout.
