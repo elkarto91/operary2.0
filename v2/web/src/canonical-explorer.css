@@ -1,0 +1,40 @@
+.canonical-explorer{min-width:0;display:grid;gap:1rem}
+.canonical-explorer .cx-header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.canonical-explorer h2,.canonical-explorer h3,.canonical-explorer h4{margin:.25rem 0 .6rem}
+.canonical-explorer .cx-kicker{text-transform:uppercase;font:600 .7rem/1.4 system-ui,sans-serif;letter-spacing:.08em;color:#52706c}
+.canonical-explorer .cx-body{border:none;margin:0;padding:0;min-width:0;display:grid;gap:1rem}
+.canonical-explorer .cx-tabs,.canonical-explorer .cx-pager{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.canonical-explorer button[aria-pressed=true]{outline:2px solid #17746d;outline-offset:-2px;background:#e6f4ef}
+.canonical-explorer .cx-caution{border-left:4px solid #bb8332;background:#fff5e4;padding:.8rem;color:#58451e}
+.canonical-explorer .cx-two{display:grid;grid-template-columns:minmax(220px,.9fr) minmax(260px,1.1fr);gap:1rem;align-items:start}
+.canonical-explorer .cx-source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.75rem}
+.canonical-explorer .cx-list{list-style:none;padding:0;margin:.4rem 0;display:grid;gap:.4rem;max-height:35rem;overflow:auto}
+.canonical-explorer .cx-list button{width:100%;text-align:left;display:grid;gap:.35rem;padding:.6rem .8rem;border:1px solid #c9d8d4;border-radius:.35rem;background:white}
+.canonical-explorer .cx-list small,.canonical-explorer .cx-detail small{display:block;word-break:break-word;color:#526965}
+.canonical-explorer .cx-detail{min-width:0;padding:.8rem;border:1px solid #c9d8d4;border-radius:.35rem;background:#f8faf9;overflow-wrap:anywhere}
+.canonical-explorer dl{display:grid;grid-template-columns:minmax(95px,.7fr) minmax(150px,1.5fr);gap:.4rem .75rem;margin:.5rem 0}
+.canonical-explorer dt{font-weight:600;color:#48635f}.canonical-explorer dd{margin:0;overflow-wrap:anywhere}
+.canonical-explorer .cx-json{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9f0ee;max-height:25rem;overflow:auto;padding:.7rem;font: .8rem/1.5 ui-monospace,monospace}
+.canonical-explorer .cx-pager span{font-size:.8rem;color:#516b66}.canonical-explorer .cx-search{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.5rem;margin:.5rem 0}
+.canonical-explorer .cx-search label{flex:1;min-width:150px}
+.canonical-explorer .cx-review{display:grid;gap:.6rem;max-width:720px}
+.canonical-explorer details{border:1px solid #d6e0dd;border-radius:.35rem;padding:.8rem}
+@media(max-width:850px){.canonical-explorer .cx-two{grid-template-columns:1fr}.canonical-explorer dl{grid-template-columns:1fr}.canonical-explorer dt{margin-top:.4rem}}
+
+/* Match Operary's existing workbench controls and readable card spacing. */
+.canonical-explorer { padding: clamp(1rem, 2.1vw, 1.7rem); color: var(--op-text); }
+.canonical-explorer .cx-header p { margin:.4rem 0; font-size:.95rem; color:var(--op-secondary); line-height:1.55; }
+.canonical-explorer .cx-tabs button,.canonical-explorer .cx-pager button,.canonical-explorer .cx-search button {
+ border:1px solid var(--op-border); background:var(--op-panel); color:var(--op-text);
+ border-radius:7px; padding:9px 13px; font-weight:700; font-size:.82rem;
+}
+.canonical-explorer button[aria-pressed=true] { outline:2px solid var(--op-action); background:var(--op-success-bg); color:var(--op-action); }
+.canonical-explorer label { display:grid; gap:.4rem; font-size:.85rem; font-weight:600; }
+.canonical-explorer input,.canonical-explorer select,.canonical-explorer textarea {
+ width:100%; min-width:0; padding:9px 11px; border:1px solid var(--op-border);
+ border-radius:7px; background:var(--op-panel); color:var(--op-text); font-size:.9rem;
+}
+.canonical-explorer .cx-list button { border-color:var(--op-border); background:var(--op-panel); color:var(--op-text); }
+.canonical-explorer .cx-detail { border-color:var(--op-border); background:var(--op-surface); }
+.canonical-explorer .cx-caution { background:var(--op-warning-bg); color:var(--op-warning-text); }
+.canonical-explorer .cx-json { background:var(--op-surface); border:1px solid var(--op-border); border-radius:6px; color:var(--op-text); }

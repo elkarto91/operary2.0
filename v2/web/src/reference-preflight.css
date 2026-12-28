@@ -1,0 +1,11 @@
+.reference-preflight { padding: 24px; margin: 24px 0; min-width: 0; }
+.reference-preflight h2 { color: var(--op-text); margin: 8px 0; font-size: 1.3rem; }
+.reference-preflight p { font-size: 13px; line-height: 1.65; color: var(--op-secondary); }
+.reference-preflight-files { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 20px 0; }
+.reference-preflight-files label { font-weight: 700; font-size: 12px; display: grid; gap: 8px; min-width: 0; }
+.reference-preflight-files input { padding: 10px; max-width: 100%; border: 1px solid var(--op-border); border-radius: 7px; background: var(--op-surface); font-size: 12px; }
+.reference-preflight-result { margin: 16px 0; padding: 16px; border: 1px solid var(--op-border); border-radius: 8px; background: var(--op-surface); overflow-wrap: anywhere; }
+.reference-preflight-counts { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; }
+.reference-preflight-result li { margin: 5px 0; font-size: 12px; }
+.reference-preflight code { overflow-wrap: anywhere; font-size: 11px; }
+@media(max-width: 900px){.reference-preflight-files{grid-template-columns:1fr}}

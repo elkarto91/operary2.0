@@ -1,0 +1,37 @@
+.relationship-designer{display:grid;gap:1rem;min-width:0}
+.relationship-designer .rd-banner,.relationship-designer .rd-type{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.relationship-designer .rd-banner,.relationship-designer .rd-panel{padding:1.25rem;min-width:0}
+.relationship-designer .rd-banner p,.relationship-designer .rd-panel p{margin:.35rem 0;color:var(--muted,#526170);font-size:.9rem}
+.relationship-designer .rd-banner h2,.relationship-designer .rd-panel h3{margin:.35rem 0 .6rem}
+.relationship-designer .rd-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1rem}
+.relationship-designer .rd-tabs,.relationship-designer .rd-actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.relationship-designer .rd-form,.relationship-designer .rd-properties{display:grid;gap:.75rem}
+.relationship-designer .rd-form label,.relationship-designer .rd-properties label{display:grid;gap:.3rem;font-size:.84rem;font-weight:600}
+.relationship-designer .rd-form input,.relationship-designer .rd-form select,.relationship-designer .rd-form textarea{width:100%;min-width:0}
+.relationship-designer .rd-cols{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.relationship-designer .rd-prop-row{display:grid;grid-template-columns:1fr 1fr .9fr auto auto;gap:.5rem;align-items:end}
+.relationship-designer .rd-form .rd-check{display:flex;align-items:center;padding:.65rem .1rem;white-space:nowrap}
+.relationship-designer .rd-form .rd-check input{width:auto}
+.relationship-designer .rd-type{padding:.9rem 0;border-bottom:1px solid var(--line,#e0e7ec)}
+.relationship-designer .rd-type code,.relationship-designer td code{font-size:.75rem;overflow-wrap:anywhere}
+.relationship-designer .rd-badge{font-size:.66rem;font-weight:700;white-space:nowrap;background:#fef2d8;color:#795900;padding:.4rem .55rem;border-radius:.35rem;align-self:flex-start}
+.relationship-designer .rd-endpoints{max-height:40rem;overflow:auto}
+.relationship-designer .rd-table{overflow:auto}
+.relationship-designer td small{display:block;font-size:.76rem;line-height:1.4;overflow-wrap:anywhere;margin-top:.25rem}
+.relationship-designer .rd-warning{color:#9e4d12;font-weight:600}
+.relationship-designer .rd-properties{border:1px solid var(--line,#e0e7ec);border-radius:.4rem;padding:1rem}
+.relationship-designer .rd-panel .rd-hint{font-size:.8rem}
+.relationship-designer td dl{margin:.5rem 0}.relationship-designer td dt{font-weight:600}.relationship-designer td dd{margin:0 0 .4rem;overflow-wrap:anywhere}
+@media(max-width:1000px){.relationship-designer .rd-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.relationship-designer .rd-prop-row,.relationship-designer .rd-cols{grid-template-columns:1fr}.relationship-designer .rd-banner,.relationship-designer .rd-type{flex-wrap:wrap}}
+
+/* Candidate editor matches the existing SiteAtlas input grammar. */
+.relationship-designer .rd-form input:not([type=checkbox]),.relationship-designer .rd-form select,.relationship-designer .rd-form textarea{
+ border:1px solid var(--op-border); border-radius:7px; padding:10px 12px;
+ background:var(--op-panel); color:var(--op-text); font-size:.9rem;
+}
+.relationship-designer .rd-form textarea { resize:vertical; min-height:3rem; }
+.relationship-designer .rd-table td { text-transform:none; }
+.relationship-designer .rd-type { border-color:var(--op-border); }
+.relationship-designer .rd-properties { border-color:var(--op-border); }
+.relationship-designer .rd-badge { background:var(--op-warning-bg); color:var(--op-warning-text); }

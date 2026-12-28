@@ -6,9 +6,21 @@ import EstateWorkspace from './EstateWorkspace'
 import IndustryDesigner from './IndustryDesigner'
 import ExecutionWorkspace from './ExecutionWorkspace'
 import DemoWorkspace from './DemoWorkspace'
+import CanonicalExplorer from './CanonicalExplorer'
+import RelationshipDesigner from './RelationshipDesigner'
+import ReferenceImportPreview from './ReferenceImportPreview'
 import type { AuthContext, ClassifiedSite, CreateSite, IndustryCatalog } from './api'
 
-type Tab = 'estate' | 'overview' | 'sites' | 'types' | 'execution'
+type Tab = 'estate' | 'overview' | 'sites' | 'types' | 'execution' | 'explorer' | 'designer'
+const tabCopy: Record<Tab, {crumb: string; title: string; subtitle: string}> = {
+  estate: {crumb: 'Estate', title: 'Organisation estate', subtitle: 'Define your industries and organise sites in a hierarchy that fits your organisation.'},
+  overview: {crumb: 'Overview', title: 'Your industrial estate', subtitle: 'A single perspective on sites, capabilities and the technologies that support them.'},
+  sites: {crumb: 'Sites', title: 'Sites & operations', subtitle: 'Browse site capabilities, inventory, relationships and evidence.'},
+  types: {crumb: 'Industry templates', title: 'Industry template', subtitle: 'Configure industrial context before collecting site-level technology evidence.'},
+  execution: {crumb: 'Event intake', title: 'Operational exceptions', subtitle: 'Synthetic exceptions and case correlation without live plant connectivity.'},
+  explorer: {crumb: 'Data explorer', title: 'Canonical data explorer', subtitle: 'Inspect source records, reference imports and steward decisions. Tenant administrator access only.'},
+  designer: {crumb: 'Relationship designer', title: 'Relationship designer', subtitle: 'Define semantic types and document candidate interfaces without asserting installed relationships. Tenant administrator access only.'}
+}
 function App({ initialAuth = null }: { initialAuth?: AuthContext | null } = {}) {
   const [demoOpen, setDemoOpen] = useState(false)
   const [tenant, setTenant] = useState('')
@@ -68,7 +80,7 @@ function App({ initialAuth = null }: { initialAuth?: AuthContext | null } = {}) 
   }
   const disconnect = () => {
     setAuth(null);setCatalog(null);setSites([]);setError('');setMessage('')
-    setSiteName('');setSiteCode('');setSiteType('');setCapabilities([]);setShowCreate(false);setSelectedSite(null)
+    setSiteName('');setSiteCode('');setSiteType('');setCapabilities([]);setShowCreate(false);setSelectedSite(null);setTab('estate')
   }
   const bootstrap = async () => {
     if (!client) return
@@ -118,13 +130,18 @@ function App({ initialAuth = null }: { initialAuth?: AuthContext | null } = {}) 
         <button className={`nav-item ${tab==='sites'?'sub-selected':''}`} onClick={()=>{setSelectedSite(null);setTab('sites')}}><span>⌂</span> Sites & capabilities</button>
         <button className={`nav-item ${tab==='types'?'sub-selected':''}`} onClick={()=>setTab('types')}><span>▤</span> Industry templates</button>
       </nav>
+      <div className="section-caption lower">CANONICAL WORKSPACE</div>
+      <nav aria-label="Canonical data views">
+        <button className={`nav-item ${tab==='explorer'?'sub-selected':''}`} aria-current={tab==='explorer'?'page':undefined} onClick={()=>{setShowCreate(false);setTab('explorer')}}><span>▥</span> Data explorer</button>
+        <button className={`nav-item ${tab==='designer'?'sub-selected':''}`} aria-current={tab==='designer'?'page':undefined} onClick={()=>{setShowCreate(false);setTab('designer')}}><span>⇢</span> Relationship designer</button>
+      </nav>
       <div className="sidebar-bottom"><span className="status-dot" /> V2 DEVELOPMENT BUILD <p>Read-only OT boundary · Synthetic data</p></div>
     </aside>
     <div className="workspace">
-      <header className="topbar"><div className="breadcrumb">WORKSPACE <span>/</span> {tab==='execution'?'EXECUTION':'SITEATLAS'} <span>/</span> <b>{tab==='estate'?'Estate':tab==='overview'?'Overview':tab==='sites'?'Sites':tab==='execution'?'Event intake':'Industry templates'}</b></div><div className="session-status">{auth?'TENANT CONNECTED':'NOT CONNECTED'} <span className={auth?'live-dot':'idle-dot'} /></div></header>
+      <header className="topbar"><div className="breadcrumb">WORKSPACE <span>/</span> {tab==='execution'?'EXECUTION':'SITEATLAS'} <span>/</span> <b>{tabCopy[tab].crumb}</b></div><div className="session-status">{auth?'TENANT CONNECTED':'NOT CONNECTED'} <span className={auth?'live-dot':'idle-dot'} /></div></header>
       <main className="main">
 
-        {!(tab === 'sites' && selectedSite) && <div className="heading-row"><div><h1>{tab==='estate'?'Organisation estate':tab==='overview'?'Your industrial estate':tab==='sites'?'Sites & operations':tab==='execution'?'Operational exceptions':'Industry template'}</h1><p className="subtitle">{tab==='estate'?'Define your industries and organise sites in a hierarchy that fits your organisation.':tab==='overview'?'A single perspective on sites, capabilities and the technologies that support them.':tab==='sites'?'Browse site capabilities, inventory, relationships and evidence.':tab==='execution'?'Synthetic exceptions and case correlation without live plant connectivity.':'Configure industrial context before collecting site-level technology evidence.'}</p></div>{catalog&&auth&&tab!=='types'&&tab!=='execution'&&!selectedSite?<button className="primary" onClick={()=>{setSelectedSite(null);setShowCreate(true);setTab('sites')}}>＋ Add a site</button>:null}</div>}
+        {!(tab === 'sites' && selectedSite) && <div className="heading-row"><div><h1>{tabCopy[tab].title}</h1><p className="subtitle">{tabCopy[tab].subtitle}</p></div>{catalog&&auth&&['estate','overview','sites'].includes(tab)&&!selectedSite?<button className="primary" onClick={()=>{setSelectedSite(null);setShowCreate(true);setTab('sites')}}>＋ Add a site</button>:null}</div>}
 
         {!auth?<><section className="demo-entry card" aria-labelledby="demo-entry-title">
           <div>
@@ -138,7 +155,7 @@ function App({ initialAuth = null }: { initialAuth?: AuthContext | null } = {}) 
           <a href="https://github.com/elkarto91/operary2.0/tree/main/v2/demo">Open local credential setup ↗</a>
         </details><p className="form-footnote">For production, replace manual token entry with approved OIDC login.</p></form></section></>:<>
           <div className="toolbar architecture-toolbar">
-            {tab !== 'execution' ? <label>Architecture perspective<select value={perspective}
+            {['estate','overview','sites','types'].includes(tab) ? <label>Architecture perspective<select value={perspective}
               onChange={event => setPerspective(event.target.value as Perspective)}>
               {(Object.keys(perspectives) as Perspective[]).map(key =>
                 <option key={key} value={key}>{perspectives[key].title}</option>)}
@@ -153,7 +170,7 @@ function App({ initialAuth = null }: { initialAuth?: AuthContext | null } = {}) 
             setSelectedSite(site)
             setReturnToEstate(true)
             setTab('sites')
-          }}/>:tab==='execution'?<ExecutionWorkspace auth={auth}/>:!catalog?<section className="empty-setup card"><div className="micro">SETUP · STEP 01</div><h2>Start with an industry template.</h2><p>The platform is industry-independent. FMCG is the first predefined template, offering a reference catalogue of site archetypes and operational capabilities. Enabling it does not create equipment or assert actual deployments.</p><button className="primary" disabled={busy} onClick={()=>void bootstrap()}>{busy?'Enabling…':'Enable FMCG template'} <span>→</span></button><p className="form-footnote">Requires tenant administrator privileges.</p></section>:<>
+          }}/>:tab==='execution'?<ExecutionWorkspace auth={auth}/>:tab==='explorer'?<><ReferenceImportPreview key={'preflight-'+auth.tenant}/><CanonicalExplorer key={auth.tenant} auth={auth}/></>:tab==='designer'?<RelationshipDesigner key={auth.tenant} auth={auth}/>:!catalog?<section className="empty-setup card"><div className="micro">SETUP · STEP 01</div><h2>Start with an industry template.</h2><p>The platform is industry-independent. FMCG is the first predefined template, offering a reference catalogue of site archetypes and operational capabilities. Enabling it does not create equipment or assert actual deployments.</p><button className="primary" disabled={busy} onClick={()=>void bootstrap()}>{busy?'Enabling…':'Enable FMCG template'} <span>→</span></button><p className="form-footnote">Requires tenant administrator privileges.</p></section>:<>
             {selectedSite&&tab==='sites'&&auth?<SiteLandscape key={selectedSite.id} auth={auth} site={selectedSite} perspective={perspective} backLabel={returnToEstate ? "Estate" : "sites"} onBack={()=>{setSelectedSite(null); if (returnToEstate) setTab("estate")}} onUpdated={()=>{if(client)void client.sites().then(setSites).catch(()=>{})}}/>:tab==='overview'?<>
               <div className="metrics">
                 <div className="metric card"><span>REGISTERED SITES</span><strong>{sites.length.toString().padStart(2,'0')}</strong><small>Physical site profiles</small></div>

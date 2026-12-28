@@ -124,7 +124,7 @@ export default function SiteLandscape({auth,site,onBack,onUpdated,perspective,ba
       </section>
     </div>
     </>}
-    {state && view === 'map' && <SiteGraph key={perspective} auth={auth} siteID={site.id} structure={state} perspective={perspective} />}
+    {state && view === 'map' && <SiteGraph key={site.id+":"+perspective} auth={auth} siteID={site.id} structure={state} perspective={perspective} />}
     {state && view === 'evidence' ? <SiteEvidence auth={auth} siteID={site.id}/>:null}
     {state && view === 'change' ? <ChangePlanning auth={auth} siteID={site.id}/>:null}
   </section>

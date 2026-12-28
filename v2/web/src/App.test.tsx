@@ -9,6 +9,8 @@ describe('SiteAtlas onboarding shell', () => {
     expect(html).toContain('SiteAtlas')
     expect(html).toContain('Execution')
     expect(html).toContain('Industry templates')
+    expect(html).toContain('Data explorer')
+    expect(html).toContain('Relationship designer')
   })
   it('does not show business content before authentication', () => {
     const html = renderToStaticMarkup(<App />)

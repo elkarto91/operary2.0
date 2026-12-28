@@ -83,7 +83,7 @@ jobs:
       - name: Verify migration ledger count
         run: |
           versions=$(psql -X -w -At -v ON_ERROR_STOP=1 -c "SELECT COUNT(*) FROM platform.schema_migrations")
-          test "$versions" = "22"
+          test "$versions" = "25"
       - name: Tenant isolation and history integration tests
         run: psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/tenant_isolation.sql
       - name: Canonical projection and reference isolation tests
@@ -96,6 +96,8 @@ jobs:
           psql -X -w -v ON_ERROR_STOP=1 -c "GRANT operary_app TO operary_ci_login"
       - name: Add synthetic FMCG template and tenant roles
         run: psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/siteatlas_fixtures.sql
+      - name: Add isolated canonical explorer fixtures
+        run: psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/canonical_explorer_fixture.sql
       - name: Add standalone synthetic Execution site (no SiteAtlas dependency)
         run: psql -X -w -v ON_ERROR_STOP=1 -f v2/db/tests/execution_independent_fixtures.sql
       - name: Add synthetic shift and reviewer identities
@@ -144,6 +146,26 @@ jobs:
         run: |
           cd v2
           go test -tags=integration -race -count=1 ./internal/server -run TestTypedGraphRelationshipsOnPostgreSQL
+      - name: Canonical reference explorer acceptance
+        env:
+          OPERARY_TEST_DATABASE_URL: postgres://operary_ci_login:ci_only_runtime_password@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+        run: |
+          cd v2
+          go test -tags=integration -race -count=1 ./internal/server -run '^TestCanonicalExplorerOnPostgreSQL$'
+      - name: Canonical relationship design acceptance
+        env:
+          OPERARY_TEST_DATABASE_URL: postgres://operary_ci_login:ci_only_runtime_password@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+          OPERARY_TEST_OWNER_DATABASE_URL: postgres://postgres:operary_ephemeral_ci_only@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+        run: |
+          cd v2
+          go test -tags=integration -race -count=1 ./internal/server -run '^TestCanonicalRelationshipDesignerOnPostgreSQL$'
+      - name: Bounded graph navigation and site scope acceptance
+        env:
+          OPERARY_TEST_DATABASE_URL: postgres://operary_ci_login:ci_only_runtime_password@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+          OPERARY_TEST_OWNER_DATABASE_URL: postgres://postgres:operary_ephemeral_ci_only@127.0.0.1:5432/operary_v2_ci?sslmode=disable
+        run: |
+          cd v2
+          go test -tags=integration -race -count=1 ./internal/server -run '^TestGraphNavigationOnPostgreSQL$'
       - name: Phase 11 source evidence import and steward reconciliation acceptance
         env:
           OPERARY_TEST_DATABASE_URL: postgres://operary_ci_login:ci_only_runtime_password@127.0.0.1:5432/operary_v2_ci?sslmode=disable

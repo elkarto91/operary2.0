@@ -68,6 +68,16 @@ export interface NewDeployment {
 export interface GraphNode { id:string; entity_kind:string; entity_id:string; label:string; state:string }
 export interface GraphEdge { id:string; from:string; to:string; relation:string; state:string; confidence:string; evidence_ref:string; verification:string }
 export interface GraphView { site_id:string; nodes:GraphNode[]; edges:GraphEdge[]; partial?:boolean }
+export interface GraphNavigationQuery {
+  root?:string; direction?:'both'|'incoming'|'outgoing'; relation?:string; search?:string;
+  entity_kind?:string; domain?:string; limit?:number; edge_limit?:number; node_cursor?:string; edge_cursor?:string
+}
+export interface GraphNavigationScope {
+  mode:'site_page'|'focus'; direction:string; relation:string; search:string; entity_kind:string; domain:string; root:string;
+  anchor_ids:string[]; node_limit:number; edge_limit:number; nodes_remaining:boolean; edges_remaining:boolean;
+  next_node_cursor?:string; next_edge_cursor?:string; anchor_edges_complete:boolean; site_complete:boolean; unresolved_endpoints:number
+}
+export interface GraphNavigationResult extends GraphView { scope:GraphNavigationScope }
 export interface NewRelation { from_kind:string; from_id:string; to_kind:string; to_id:string; relation:string; evidence_ref:string }
 export interface ImpactPreview { root_id:string; direction:string; max_depth:number; affected:{node_id:string;label:string;depth:number;evidence:string;confidence:string}[]; unverified_edges:number; incomplete:boolean }
 export interface EvidenceAssertionInput { edge_id:string;record_key:string;field:string;value:string }
@@ -155,6 +165,11 @@ export function createClient(auth: AuthContext, http: Fetch = fetch, baseUrl = '
     addEquipment: (siteID: string, equipment: NewEquipment) => request<EquipmentRecord>(sitePath(siteID) + '/equipment','POST',equipment),
     addDeployment: (siteID: string, deployment: NewDeployment) => request<DeploymentRecord>(sitePath(siteID) + '/deployments','POST',deployment),
     graph: (siteID:string) => request<GraphView>(sitePath(siteID) + '/graph'),
+    graphExplore: (siteID:string,query:GraphNavigationQuery={},signal?:AbortSignal) => {
+      const params = new URLSearchParams()
+      for(const [key,value] of Object.entries(query)) if(value!==undefined&&value!=='') params.set(key,String(value))
+      return request<GraphNavigationResult>(sitePath(siteID)+'/graph/explore?'+params.toString(),'GET',undefined,signal)
+    },
     addRelation: (siteID:string,relation:NewRelation) => request<GraphEdge>(sitePath(siteID) + '/relationships','POST',relation),
     impact: (siteID:string,root:string,direction:"upstream"|"downstream",depth:number) => request<ImpactPreview>(sitePath(siteID) + '/impact?root='+encodeURIComponent(root)+'&direction='+direction+'&depth='+depth),
     evidence: (siteID:string) => request<EvidenceItem[]>(sitePath(siteID)+'/evidence'),

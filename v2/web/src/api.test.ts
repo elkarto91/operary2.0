@@ -27,6 +27,18 @@ describe('SiteAtlas API contract', () => {
     expect((options.headers as Record<string,string>).Authorization).toBe('Bearer signed-fixture-token')
     expect((options.headers as Record<string,string>)['X-Operary-Tenant']).toBe(auth.tenant)
   })
+  it('serializes bounded graph navigation and scope cursors as an authenticated read', async () => {
+    const http = vi.fn().mockResolvedValue({ok:true,json:async()=>({})})
+    const site = 'a1111111-1111-4111-8111-111111111111'
+    await createClient(auth,http).graphExplore(site,{direction:'incoming',relation:'DEPENDS_ON',node_cursor:'opaque+/key',limit:20})
+    const [url,options] = http.mock.calls[0] as [string,RequestInit]
+    expect(url).toContain('/graph/explore?')
+    expect(new URL(url,'https://example.test').searchParams.get('node_cursor')).toBe('opaque+/key')
+    expect(new URL(url,'https://example.test').searchParams.get('direction')).toBe('incoming')
+    expect(options.method).toBe('GET')
+    expect(options.credentials).toBe('omit')
+    expect((options.headers as Record<string,string>)['X-Operary-Tenant']).toBe(auth.tenant)
+  })
   it('serialises site creation and handles an API conflict', async () => {
     const http = vi.fn().mockResolvedValue({ok:false,status:409,json:async()=>({error:'site_code_conflict'})})
     const site = {code:'DEMO-01',name:'Demo',primary_type_code:'packaging',capabilities:['packaging']}

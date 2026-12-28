@@ -30,8 +30,11 @@ func installRoutes(mux *http.ServeMux,verifier *identity.Verifier,database ReadS
    return database.Sites(ctx,p,tenant)
  }))
  installSiteAtlasRoutes(mux,verifier,database,logger)
+ installGraphNavigationRoutes(mux,verifier,database,logger)
  installEstateRoutes(mux,verifier,database,logger)
  installExecutionRoutes(mux,verifier,database,logger)
+ installCanonicalExplorerRoutes(mux,verifier,database,logger)
+ installRelationshipDesignerRoutes(mux,verifier,database,logger)
 }
 
 type fetcher func(context.Context,identity.Principal,string)(any,error)
